@@ -649,7 +649,7 @@
     applyEnvMode(envMode === 'night' ? 'day' : 'night', envMode === 'night' ? 'Día' : 'Noche', envMode === 'night' ? '☀️' : '🌙', false);
   };
 
-  // === 4. CANVAS 16-BIT PSEUDO-3D (12 CORREDORES) ===
+  // === 4. CANVAS 16-BIT PSEUDO-3D CORREGIDO (personajes traseros 3D) ===
   const canvas = document.getElementById('raceCanvas');
   const ctx = canvas.getContext('2d');
   let roadOffset = 0;
@@ -666,113 +666,137 @@
     };
   });
 
- function drawSprite16Bit(ctx, x, y, scale, color, accent, isTainted, phase, isPlayer, charId = '') {
+  // NUEVA FUNCIÓN DE DIBUJO TRASERO 3D (estilo captura)
+  function drawSprite16Bit(ctx, x, y, scale, color, accent, isTainted, phase, isPlayer, charId = '') {
     const s = Math.max(0.65, scale);
-    const bob = Math.sin(phase) * (isPlayer ? 3.2 : 1.8);
-    const stride = Math.sin(phase * 1.45) * 4.5 * s;
+    const bob = Math.sin(phase) * (isPlayer ? 2.8 : 1.5);
+    const legSwing = Math.sin(phase * 1.5) * 4.5 * s;
     const outline = '#080c16';
-    const bodyCol = isTainted ? '#171726' : color;
+    const bodyCol = isTainted ? '#1a1a2e' : color;
     const accCol = isTainted ? '#ff2a55' : accent;
 
-    // Sombra ovalada en el asfalto
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Sombra en el asfalto
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 16 * s, 12 * s, 4.2 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 18 * s, 11 * s, 3.8 * s, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Aura/estela trasera en Tainted o boost
+    // Efecto turbo/estela para Tainted o Boost
     if (isTainted || (isPlayer && speed >= 35)) {
       ctx.strokeStyle = isTainted ? 'rgba(255,42,85,0.65)' : 'rgba(56,214,255,0.75)';
-      ctx.lineWidth = Math.max(1.5, 2.4 * s);
+      ctx.lineWidth = Math.max(1.5, 2.2 * s);
       ctx.beginPath();
-      ctx.ellipse(x, y - 4 * s + bob, 14 * s, 20 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -4 * s + bob, 14 * s, 20 * s, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Piernas (cápsulas/silueta con zancada)
-    const drawLeg = (lx, ly, offsetY) => {
+    // Piernas (piernas traseras con zapatillas)
+    const drawLeg = (lx, offsetY) => {
       ctx.fillStyle = outline;
       ctx.beginPath();
-      ctx.roundRect(lx - 3.6 * s, ly + offsetY, 7.2 * s, 11.5 * s, 3 * s);
+      ctx.roundRect(lx - 4.2 * s, 3 * s + offsetY, 8.4 * s, 12.5 * s, 3.5 * s);
       ctx.fill();
-      ctx.fillStyle = isPlayer ? '#1c2b4a' : '#25314d';
+      ctx.fillStyle = '#263353';
       ctx.beginPath();
-      ctx.roundRect(lx - 2.4 * s, ly + 1 * s + offsetY, 4.8 * s, 7.5 * s, 2 * s);
+      ctx.roundRect(lx - 2.8 * s, 4.5 * s + offsetY, 5.6 * s, 8 * s, 2 * s);
       ctx.fill();
-      // Zapatilla/bota con acento
+      // Zapatilla con color acento
       ctx.fillStyle = accCol;
       ctx.beginPath();
-      ctx.roundRect(lx - 3 * s, ly + 7.5 * s + offsetY, 6 * s, 3.5 * s, 1.5 * s);
+      ctx.roundRect(lx - 3.5 * s, 10.5 * s + offsetY, 7 * s, 4 * s, 1.8 * s);
       ctx.fill();
     };
-    drawLeg(x - 5.5 * s, y + 3.5 * s + bob * 0.35, Math.max(-3 * s, stride * 0.45));
-    drawLeg(x + 5.5 * s, y + 3.5 * s + bob * 0.35, Math.max(-3 * s, -stride * 0.45));
+    drawLeg(-6.5 * s, Math.max(-3 * s, legSwing * 0.45));
+    drawLeg(6.5 * s, Math.max(-3 * s, -legSwing * 0.45));
 
-    // Brazos (con contorno y guante/puño)
-    const drawArm = (ax, ay, swing) => {
+    // Brazos traseros (oscilantes con hombro redondeado)
+    const drawArm = (side, swing) => {
+      const shoulderX = side * 9.5 * s;
+      const handX = side * 14 * s;
+      const handY = 2 * s + swing;
       ctx.strokeStyle = outline;
-      ctx.lineWidth = Math.max(2, 6 * s);
+      ctx.lineWidth = Math.max(2, 5.5 * s);
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(x + (ax < x ? -8 * s : 8 * s), y - 5 * s + bob);
-      ctx.lineTo(ax, ay + swing);
+      ctx.moveTo(shoulderX, -4 * s + bob);
+      ctx.quadraticCurveTo(side * 11 * s, 0, handX, handY);
       ctx.stroke();
 
       ctx.strokeStyle = bodyCol;
-      ctx.lineWidth = Math.max(1.2, 3.8 * s);
+      ctx.lineWidth = Math.max(1.2, 3.2 * s);
       ctx.beginPath();
-      ctx.moveTo(x + (ax < x ? -8 * s : 8 * s), y - 5 * s + bob);
-      ctx.lineTo(ax, ay + swing * 0.7);
+      ctx.moveTo(shoulderX, -4 * s + bob);
+      ctx.quadraticCurveTo(side * 11 * s, 0, handX, handY);
       ctx.stroke();
 
-      ctx.fillStyle = '#f4f7fb';
+      // Guante/mano
+      ctx.fillStyle = '#f0f4fb';
       ctx.beginPath();
-      ctx.arc(ax, ay + swing, 2.7 * s, 0, Math.PI * 2);
+      ctx.arc(handX, handY, 2.6 * s, 0, Math.PI * 2);
       ctx.fill();
     };
-    drawArm(x - 12.5 * s, y + 2 * s + bob, -stride * 0.4);
-    drawArm(x + 12.5 * s, y + 2 * s + bob, stride * 0.4);
+    drawArm(-1, -legSwing * 0.4);
+    drawArm(1, legSwing * 0.4);
 
-    // Torso (trapecio/cápsula con contorno)
+    // Torso/hombros (forma redondeada en la espalda)
     ctx.fillStyle = outline;
     ctx.beginPath();
-    ctx.roundRect(x - 10 * s, y - 9 * s + bob, 20 * s, 14.5 * s, 5 * s);
+    ctx.roundRect(-11 * s, -9 * s + bob, 22 * s, 15 * s, 6 * s);
     ctx.fill();
     ctx.fillStyle = bodyCol;
     ctx.beginPath();
-    ctx.roundRect(x - 8.4 * s, y - 7.5 * s + bob, 16.8 * s, 11.5 * s, 4 * s);
+    ctx.roundRect(-9.2 * s, -7.5 * s + bob, 18.4 * s, 12 * s, 5 * s);
     ctx.fill();
-    // Franja / cinturón 16-bit
-    ctx.fillStyle = accCol;
-    ctx.fillRect(x - 7 * s, y - 1.5 * s + bob, 14 * s, 3 * s);
 
-    // Cabeza redondeada con contorno
-    const hy = y - 17.5 * s + bob;
+    // Cinturón/banda
+    ctx.fillStyle = accCol;
+    ctx.fillRect(-8 * s, -1 * s + bob, 16 * s, 3 * s);
+
+    // Cabeza trasera (con casco/pelo)
+    const hy = -16.5 * s + bob;
     ctx.fillStyle = outline;
     ctx.beginPath();
-    ctx.arc(x, hy, 10.2 * s, 0, Math.PI * 2);
+    ctx.arc(0, hy, 10.5 * s, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = bodyCol;
     ctx.beginPath();
-    ctx.arc(x, hy, 8.5 * s, 0, Math.PI * 2);
+    ctx.arc(0, hy, 8.7 * s, 0, Math.PI * 2);
     ctx.fill();
 
-    // Detalle superior por arquetipo (púas / gorra / llama)
+    // Detalles de cabeza: púas, gorra, pelo, casco según personaje
     ctx.fillStyle = accCol;
-    if (charId === 'sonic' || charId === 'goku' || charId === 'seiya') {
+    if (charId === 'sonic' || charId === 'goku' || charId === 'seiya' || charId === 'ichigo') {
+      // Púas/llama trasera
       ctx.beginPath();
-      ctx.moveTo(x - 7 * s, hy - 3 * s);
-      ctx.lineTo(x - 13 * s, hy - 9 * s);
-      ctx.lineTo(x, hy - 12 * s);
-      ctx.lineTo(x + 13 * s, hy - 9 * s);
-      ctx.lineTo(x + 7 * s, hy - 3 * s);
+      ctx.moveTo(-6 * s, hy - 3 * s);
+      ctx.lineTo(-13 * s, hy - 9 * s);
+      ctx.lineTo(0, hy - 13 * s);
+      ctx.lineTo(13 * s, hy - 9 * s);
+      ctx.lineTo(6 * s, hy - 3 * s);
       ctx.closePath();
       ctx.fill();
-    } else {
+    } else if (charId === 'mario' || charId === 'luigi' || charId === 'falcon') {
+      // Gorra
       ctx.beginPath();
-      ctx.ellipse(x, hy - 6.5 * s, 8.8 * s, 3.8 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, hy - 5 * s, 8 * s, 4 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (charId === 'megaman' || charId === 'samus') {
+      // Casco
+      ctx.beginPath();
+      ctx.ellipse(0, hy - 4 * s, 9 * s, 6 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Pelo genérico
+      ctx.beginPath();
+      ctx.ellipse(0, hy - 5.5 * s, 8.5 * s, 4 * s, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Ojos traseros? No, vista trasera: cuello y hombros limpios
+    ctx.restore();
   }
 
   function drawFrame() {
@@ -830,8 +854,9 @@
       const rx = w / 2 + rv.lane * (20 + p * 65);
       const scale = 0.42 + p * 0.72;
 
-      drawSprite16Bit(ctx, rx, ry, scale, rv.color, rv.accent, false, nowPhase + idx, false);
+      drawSprite16Bit(ctx, rx, ry, scale, rv.color, rv.accent, false, nowPhase + idx, false, BASE_CHARS[(idx+1)%BASE_CHARS.length].id);
 
+      // Etiqueta
       ctx.fillStyle = '#ffffff';
       ctx.font = `bold ${Math.max(8, Math.round(7 + p * 4))}px sans-serif`;
       ctx.textAlign = 'center';
@@ -842,11 +867,12 @@
     const ch = BASE_CHARS.find(c => c.id === state.selectedId) || BASE_CHARS[0];
     const px = w / 2, py = h - 54;
     if (speed >= 35) {
-      ctx.strokeStyle = 'rgba(56,214,255,0.75)';
+      // Círculo de turbo en el suelo
+      ctx.strokeStyle = 'rgba(56,214,255,0.8)';
       ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(px, py - 6, 30, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(px, py + 12, 16, 6, 0, 0, Math.PI * 2); ctx.stroke();
     }
-    drawSprite16Bit(ctx, px, py, 1.35, ch.color, ch.accent, state.isTaintedSelected, nowPhase, true);
+    drawSprite16Bit(ctx, px, py, 1.35, ch.color, ch.accent, state.isTaintedSelected, nowPhase, true, ch.id);
 
     // Lluvia limeña
     if (envMode === 'rain') {
@@ -861,7 +887,7 @@
 
     requestAnimationFrame(drawFrame);
   }
-   
+
   // === 5. SIMULADOR / GPS / CARRERA ===
   function updateHUD() {
     document.getElementById('hudSpeed').textContent = Math.round(speed);
