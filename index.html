@@ -1077,9 +1077,35 @@
   };
 
   // === 7. FIRESTORE SYNC ===
+  function parseFirebaseConfigInput(raw) {
+    let text = String(raw || '').trim();
+    if (!text) throw new Error('vacío');
+
+    text = text
+      .replace(/^\s*(?:export\s+)?(?:const|let|var)\s+firebaseConfig\s*=\s*/i, '')
+      .replace(/;\s*$/, '')
+      .trim();
+
+    try {
+      return JSON.parse(text);
+    } catch (_) {}
+
+    const normalized = text
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/(^|[^:])\/\/.*$/gm, '$1')
+      .replace(/([{,]\s*)([A-Za-z0-9_$]+)\s*:/g, '$1"$2":')
+      .replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, (_, inner) => `"${inner.replace(/"/g, '\\"')}"`)
+      .replace(/,\s*([}\]])/g, '$1');
+
+    return JSON.parse(normalized);
+  }
+
   window.connectFirestore = async () => {
     try {
-      const cfg = JSON.parse(document.getElementById('fbConfigInput').value);
+      const cfg = parseFirebaseConfigInput(document.getElementById('fbConfigInput').value);
+      if (!cfg || typeof cfg !== 'object' || !cfg.apiKey || !cfg.projectId) {
+        throw new Error('faltan apiKey o projectId');
+      }
       const app = window._fb.initializeApp(cfg);
       window._fb.db = window._fb.getFirestore(app);
       const payload = {
@@ -1093,7 +1119,7 @@
       document.getElementById('syncStatus').textContent = 'Estado: Sincronizado en traficopixel_players (1 escritura).';
       showToast('☁️ Guardado en Firebase Firestore.');
     } catch (e) {
-      document.getElementById('syncStatus').textContent = 'Error: verifica tu JSON de firebaseConfig.';
+      document.getElementById('syncStatus').textContent = `Error: verifica tu JSON de firebaseConfig (${e.message}).`;
     }
   };
 
