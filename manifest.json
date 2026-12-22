@@ -1,25 +1,20 @@
 {
-  "name": "TráficoPixel — LimaRush 16-BIT",
-  "short_name": "TráficoPixel",
-  "description": "RPG de carreras 16-bit sobre el tráfico real de Lima con 600 logros y Modo Libre.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#070c18",
-  "theme_color": "#0b1224",
-  "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+"name": "TráficoPixel — LimaRush 16-BIT",
+"short_name": "TráficoPixel",
+"description": "Arcade retro 16-bit de carreras por las calles de Lima y Callao con GPS real, clima en vivo, 32 personajes y 600 logros.",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#070c18",
+"theme_color": "#0b1224",
+"lang": "es-PE",
+"icons": [
+{
+"src": "./icon.svg",
+"sizes": "any",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
 }
