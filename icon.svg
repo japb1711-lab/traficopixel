@@ -1,0 +1,366 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="TráficoPixel Lima Rush 16-BIT">
+  <defs>
+    <!-- Cielo atardecer limeño -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b2c63" />
+      <stop offset="36%" stop-color="#613b78" />
+      <stop offset="70%" stop-color="#e36d4b" />
+      <stop offset="100%" stop-color="#ffc35c" />
+    </linearGradient>
+
+    <!-- Sol -->
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff9cc" stop-opacity="1" />
+      <stop offset="45%" stop-color="#ffd166" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#ff8c42" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Asfalto perspectiva -->
+    <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22293b" />
+      <stop offset="45%" stop-color="#353f54" />
+      <stop offset="100%" stop-color="#1d2433" />
+    </linearGradient>
+
+    <!-- Marco azul metálico -->
+    <linearGradient id="frameGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#31528c" />
+      <stop offset="50%" stop-color="#1c325c" />
+      <stop offset="100%" stop-color="#101e3b" />
+    </linearGradient>
+
+    <!-- Dorados y cian para logo y anillos -->
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff7a8" />
+      <stop offset="48%" stop-color="#ffcc33" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ccfbff" />
+      <stop offset="48%" stop-color="#22e3ff" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <!-- Paleta héroe corredor -->
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b90ff" />
+      <stop offset="55%" stop-color="#1860e8" />
+      <stop offset="100%" stop-color="#0b2f8c" />
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe4bf" />
+      <stop offset="100%" stop-color="#f0b27a" />
+    </linearGradient>
+    <linearGradient id="shoeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff4b5c" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+
+    <!-- Recorte interior del lienzo -->
+    <clipPath id="sceneClip">
+      <rect x="34" y="34" width="444" height="444" rx="20" />
+    </clipPath>
+  </defs>
+
+  <!-- Fondo y marco exterior 16-bit -->
+  <rect x="4" y="4" width="504" height="504" rx="46" fill="#081021" />
+  <rect x="10" y="10" width="492" height="492" rx="40" fill="url(#frameGrad)" stroke="#6084c4" stroke-width="4" />
+  <rect x="30" y="30" width="452" height="452" rx="24" fill="#0a1226" stroke="#f5b726" stroke-width="3" />
+
+  <!-- ===== ESCENA PRINCIPAL RECORTADA ===== -->
+  <g clip-path="url(#sceneClip)">
+    <!-- Cielo y resplandor del sol -->
+    <rect x="34" y="34" width="444" height="270" fill="url(#skyGrad)" />
+    <circle cx="256" cy="222" r="118" fill="url(#sunGlow)" />
+    <circle cx="256" cy="222" r="46" fill="#ffe89c" opacity="0.92" />
+
+    <!-- Nubes planas pixel -->
+    <g fill="#ffcf9e" opacity="0.55">
+      <rect x="78" y="148" width="58" height="10" rx="5" />
+      <rect x="92" y="141" width="32" height="8" rx="4" />
+      <rect x="348" y="156" width="66" height="10" rx="5" />
+      <rect x="364" y="149" width="34" height="8" rx="4" />
+    </g>
+
+    <!-- Cerro San Cristóbal con la cruz -->
+    <path d="M126 298 L178 242 L224 218 L256 196 L292 216 L342 246 L390 298 Z" fill="#8b5a55" />
+    <path d="M256 196 L292 216 L342 246 L390 298 L256 298 Z" fill="#6b4144" opacity="0.7" />
+    <path d="M210 250 L256 206 L300 248 L256 242 Z" fill="#c78366" opacity="0.4" />
+    <!-- Cruz del cerro -->
+    <g fill="#4a2c2e">
+      <rect x="253" y="160" width="6" height="38" />
+      <rect x="242" y="169" width="28" height="5" />
+    </g>
+    <rect x="254" y="161" width="2" height="35" fill="#ffd9a0" opacity="0.7" />
+
+    <!-- Edificios coloniales (izquierda) -->
+    <rect x="34" y="138" width="84" height="162" fill="#e6cfa8" />
+    <rect x="34" y="138" width="84" height="12" fill="#8f5d38" />
+    <!-- Balcón colonial de madera -->
+    <rect x="40" y="168" width="74" height="52" fill="#5c3621" />
+    <rect x="44" y="174" width="66" height="30" fill="#2e190f" />
+    <g fill="#8c583a">
+      <rect x="50" y="174" width="4" height="30" />
+      <rect x="64" y="174" width="4" height="30" />
+      <rect x="78" y="174" width="4" height="30" />
+      <rect x="92" y="174" width="4" height="30" />
+      <rect x="104" y="174" width="4" height="30" />
+    </g>
+    <rect x="38" y="216" width="78" height="8" fill="#472817" />
+    <rect x="118" y="182" width="54" height="118" fill="#d9be93" />
+    <rect x="128" y="198" width="12" height="22" rx="6" fill="#4a3123" />
+    <rect x="148" y="198" width="12" height="22" rx="6" fill="#4a3123" />
+
+    <!-- Edificios urbanos (derecha) -->
+    <rect x="386" y="148" width="92" height="152" fill="#c98d68" />
+    <rect x="344" y="186" width="48" height="114" fill="#d6a77e" />
+    <g fill="#3a2c2b" opacity="0.85">
+      <rect x="398" y="166" width="16" height="22" />
+      <rect x="424" y="166" width="16" height="22" />
+      <rect x="450" y="166" width="16" height="22" />
+      <rect x="398" y="202" width="16" height="22" />
+      <rect x="424" y="202" width="16" height="22" />
+      <rect x="352" y="198" width="12" height="18" />
+      <rect x="372" y="198" width="12" height="18" />
+    </g>
+
+    <!-- Palmeras de Lima -->
+    <g>
+      <path d="M168 294 Q162 252 174 214" stroke="#6b4b32" stroke-width="6" fill="none" />
+      <path d="M174 214 Q152 204 140 218 M174 214 Q166 192 184 196 M174 214 Q194 202 204 218 M174 214 Q188 220 198 232 M174 214 Q156 220 148 234" stroke="#2d7a47" stroke-width="5" stroke-linecap="round" fill="none" />
+      <path d="M206 294 Q212 266 202 238" stroke="#6b4b32" stroke-width="4" fill="none" />
+      <path d="M202 238 Q186 232 180 242 M202 238 Q200 222 214 226 M202 238 Q218 230 224 242" stroke="#368f54" stroke-width="4" stroke-linecap="round" fill="none" />
+    </g>
+
+    <!-- Semáforo y señal Av. Arequipa -->
+    <rect x="374" y="200" width="5" height="98" fill="#2c3342" />
+    <rect x="366" y="192" width="16" height="36" rx="4" fill="#181c24" stroke="#475569" stroke-width="1.5" />
+    <circle cx="374" cy="201" r="3.5" fill="#7f1d1d" />
+    <circle cx="374" cy="210" r="3.5" fill="#78350f" />
+    <circle cx="374" cy="219" r="3.8" fill="#22c55e" />
+    <!-- Carteles verdes -->
+    <rect x="392" y="198" width="76" height="16" rx="2" fill="#15803d" stroke="#f8fafc" stroke-width="1.2" />
+    <text x="430" y="209.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#ffffff">AV. AREQUIPA</text>
+    <rect x="380" y="218" width="44" height="14" rx="2" fill="#166534" stroke="#f8fafc" stroke-width="1" />
+    <text x="402" y="228" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#ffffff">↑ LIMA</text>
+
+    <!-- ===== PISTA Y VEREDAS EN PERSPECTIVA ===== -->
+    <rect x="34" y="294" width="444" height="186" fill="#252c3d" />
+    <polygon points="34,294 218,294 34,478" fill="#6b7280" />
+    <polygon points="294,294 478,294 478,478" fill="#6b7280" />
+    <polygon points="218,294 294,294 478,478 34,478" fill="url(#roadGrad)" />
+
+    <!-- Bordes rojo/blanco de pista -->
+    <polygon points="215,294 221,294 54,478 34,478" fill="#f8fafc" />
+    <polygon points="184,328 191,328 148,376 135,376" fill="#ef4444" />
+    <polygon points="118,402 132,402 78,460 54,460" fill="#ef4444" />
+    <polygon points="291,294 297,294 478,478 458,478" fill="#f8fafc" />
+    <polygon points="321,328 328,328 377,376 364,376" fill="#ef4444" />
+    <polygon points="380,402 394,402 458,460 434,460" fill="#ef4444" />
+
+    <!-- Doble línea amarilla central -->
+    <polygon points="253,294 255,294 246,478 238,478" fill="#ffcc33" />
+    <polygon points="257,294 259,294 274,478 266,478" fill="#ffcc33" />
+
+    <!-- ===== VEHÍCULOS DE LIMA ===== -->
+    <!-- Combi Lima-Callao (izquierda) -->
+    <g transform="translate(36, 266)">
+      <ellipse cx="44" cy="96" rx="46" ry="8" fill="#000" opacity="0.4" />
+      <rect x="2" y="16" width="84" height="72" rx="10" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.5" />
+      <rect x="8" y="24" width="72" height="24" rx="4" fill="#334155" />
+      <rect x="2" y="54" width="84" height="8" fill="#dc2626" />
+      <rect x="2" y="62" width="84" height="5" fill="#facc15" />
+      <rect x="6" y="72" width="14" height="7" rx="2" fill="#fef08a" />
+      <rect x="68" y="72" width="14" height="7" rx="2" fill="#fef08a" />
+      <text x="44" y="50" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" font-weight="bold" fill="#fef08a">LIMA-CALLAO</text>
+      <circle cx="20" cy="90" r="10" fill="#0f172a" />
+      <circle cx="20" cy="90" r="4" fill="#94a3b8" />
+      <circle cx="68" cy="90" r="10" fill="#0f172a" />
+      <circle cx="68" cy="90" r="4" fill="#94a3b8" />
+    </g>
+
+    <!-- Mototaxi amarilla con banderita peruana -->
+    <g transform="translate(132, 276)">
+      <!-- Bandera Perú -->
+      <line x1="42" y1="-10" x2="42" y2="10" stroke="#1e293b" stroke-width="2" />
+      <rect x="42" y="-10" width="5" height="10" fill="#dc2626" />
+      <rect x="47" y="-10" width="5" height="10" fill="#ffffff" />
+      <rect x="52" y="-10" width="5" height="10" fill="#dc2626" />
+      <ellipse cx="28" cy="82" rx="28" ry="6" fill="#000" opacity="0.4" />
+      <path d="M8 22 Q28 4 48 22 L52 72 L4 72 Z" fill="#facc15" stroke="#1e293b" stroke-width="2.5" />
+      <rect x="12" y="24" width="32" height="24" rx="5" fill="#1e293b" />
+      <circle cx="28" cy="36" r="6" fill="#f0b27a" />
+      <rect x="20" y="56" width="16" height="8" rx="4" fill="#fef9c3" />
+      <circle cx="14" cy="76" r="8" fill="#0f172a" />
+      <circle cx="42" cy="76" r="8" fill="#0f172a" />
+    </g>
+
+    <!-- Bus Chosicano (derecha) -->
+    <g transform="translate(324, 240)">
+      <ellipse cx="64" cy="116" rx="64" ry="9" fill="#000" opacity="0.45" />
+      <rect x="4" y="14" width="118" height="92" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5" />
+      <rect x="4" y="14" width="118" height="22" rx="8" fill="#1d4ed8" />
+      <rect x="16" y="19" width="94" height="13" rx="3" fill="#ffffff" />
+      <text x="63" y="29" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#b91c1c">CHOSICANO</text>
+      <rect x="10" y="42" width="106" height="30" rx="4" fill="#334155" />
+      <rect x="4" y="76" width="118" height="12" fill="#dc2626" />
+      <text x="63" y="85" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#ffffff">AV. AREQUIPA</text>
+      <rect x="12" y="92" width="18" height="8" rx="2" fill="#fef08a" />
+      <rect x="96" y="92" width="18" height="8" rx="2" fill="#fef08a" />
+      <circle cx="28" cy="108" r="12" fill="#0f172a" />
+      <circle cx="28" cy="108" r="5" fill="#cbd5e1" />
+      <circle cx="96" cy="108" r="12" fill="#0f172a" />
+      <circle cx="96" cy="108" r="5" fill="#cbd5e1" />
+    </g>
+
+    <!-- Taxi amarillo (esquina inferior derecha) -->
+    <g transform="translate(410, 326)">
+      <polygon points="10,20 74,10 78,86 0,98" fill="#facc15" stroke="#1e293b" stroke-width="2.5" />
+      <polygon points="14,24 68,16 66,46 8,54" fill="#334155" />
+      <polygon points="2,66 76,56 76,65 2,75" fill="#dc2626" />
+      <rect x="28" y="4" width="32" height="12" rx="3" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5" />
+      <text x="44" y="13" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" font-weight="bold" fill="#b91c1c">TAXI</text>
+      <circle cx="28" cy="96" r="11" fill="#0f172a" />
+      <circle cx="28" cy="96" r="4" fill="#cbd5e1" />
+    </g>
+
+    <!-- ===== ANILLO DORADO FLOTANTE ===== -->
+    <g transform="translate(362, 376)">
+      <line x1="-42" y1="-8" x2="-16" y2="-4" stroke="#ffe066" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+      <line x1="-48" y1="2" x2="-18" y2="2" stroke="#ffd166" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+      <line x1="-40" y1="12" x2="-16" y2="8" stroke="#ffe066" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+      <ellipse cx="0" cy="0" rx="14" ry="22" fill="none" stroke="#92400e" stroke-width="10" />
+      <ellipse cx="0" cy="0" rx="14" ry="22" fill="none" stroke="url(#goldGrad)" stroke-width="6.5" />
+      <ellipse cx="-2" cy="-6" rx="11" ry="18" fill="none" stroke="#fff9c4" stroke-width="2" stroke-dasharray="14 60" />
+    </g>
+
+    <!-- ===== SONIC CORRIENDO EN LIMA ===== -->
+    <g transform="translate(256, 374)">
+      <!-- Sombra y polvo -->
+      <ellipse cx="2" cy="84" rx="52" ry="12" fill="#090d16" opacity="0.55" />
+      <circle cx="-54" cy="64" r="14" fill="#cbd5e1" opacity="0.55" />
+      <circle cx="-72" cy="58" r="10" fill="#e2e8f0" opacity="0.45" />
+      <circle cx="-40" cy="70" r="9" fill="#f8fafc" opacity="0.5" />
+
+      <!-- Chispas bajo las zapatillas -->
+      <g stroke="#ffb703" stroke-width="3.5" stroke-linecap="round">
+        <line x1="-38" y1="76" x2="-60" y2="68" />
+        <line x1="-24" y1="80" x2="-42" y2="86" />
+        <line x1="18" y1="82" x2="2" y2="90" />
+      </g>
+
+      <!-- Pierna y zapatilla trasera -->
+      <path d="M-12 22 L-40 50" stroke="#0b2f8c" stroke-width="14" stroke-linecap="round" />
+      <path d="M-12 22 L-40 50" stroke="#1d65ec" stroke-width="9" stroke-linecap="round" />
+      <g transform="translate(-48, 56) rotate(28)">
+        <rect x="-12" y="-12" width="16" height="10" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+        <path d="M-20 0 Q-14 -14 14 -6 Q24 2 18 14 L-18 14 Z" fill="url(#shoeGrad)" stroke="#0f172a" stroke-width="2.5" />
+        <rect x="-4" y="-8" width="9" height="22" fill="#ffffff" />
+        <rect x="-4" y="0" width="9" height="6" fill="#facc15" stroke="#92400e" stroke-width="1" />
+      </g>
+
+      <!-- Brazo trasero + guante -->
+      <path d="M-10 -4 L-44 2 L-54 18" stroke="#f0b27a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="-54" cy="20" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+      <line x1="-60" y1="16" x2="-48" y2="22" stroke="#cbd5e1" stroke-width="2" />
+
+      <!-- Pierna y zapatilla delantera -->
+      <path d="M8 22 L28 60" stroke="#0b2f8c" stroke-width="14" stroke-linecap="round" />
+      <path d="M8 22 L28 60" stroke="#1d65ec" stroke-width="9" stroke-linecap="round" />
+      <g transform="translate(34, 68) rotate(-14)">
+        <rect x="-10" y="-14" width="16" height="10" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+        <path d="M-20 0 Q-14 -16 18 -6 Q26 4 20 14 L-18 14 Z" fill="url(#shoeGrad)" stroke="#0f172a" stroke-width="2.5" />
+        <rect x="-2" y="-9" width="9" height="23" fill="#ffffff" />
+        <rect x="-2" y="0" width="9" height="6" fill="#facc15" stroke="#92400e" stroke-width="1" />
+      </g>
+
+      <!-- Cola azul -->
+      <polygon points="-24,18 -46,16 -22,30" fill="#1860e8" stroke="#0f172a" stroke-width="2.2" />
+
+      <!-- Torso y pancita -->
+      <ellipse cx="0" cy="8" rx="22" ry="26" fill="url(#blueGrad)" stroke="#0f172a" stroke-width="2.5" />
+      <ellipse cx="5" cy="10" rx="14" ry="18" fill="url(#skinGrad)" stroke="#0f172a" stroke-width="1.8" />
+
+      <!-- Púas traseras dinámicas -->
+      <path d="M-12 -86 L-64 -76 L-34 -50 L-74 -34 L-34 -22 L-56 -2 L-10 -8 Z" fill="url(#blueGrad)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+
+      <!-- Cabeza azul -->
+      <circle cx="4" cy="-42" r="36" fill="url(#blueGrad)" stroke="#0f172a" stroke-width="3" />
+
+      <!-- Orejas -->
+      <polygon points="-14,-68 -24,-96 4,-74" fill="url(#blueGrad)" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+      <polygon points="-12,-70 -18,-86 -2,-73" fill="#f0b27a" />
+      <polygon points="16,-68 32,-92 34,-60" fill="url(#blueGrad)" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+      <polygon points="20,-66 28,-81 29,-62" fill="#f0b27a" />
+
+      <!-- Ojos blancos unidos + iris verde -->
+      <path d="M-8 -56 Q4 -66 20 -58 Q34 -52 34 -34 Q20 -26 4 -30 Q-14 -34 -8 -56 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+      <ellipse cx="14" cy="-42" rx="5.5" ry="10.5" fill="#16a34a" stroke="#0f172a" stroke-width="1.4" />
+      <ellipse cx="26" cy="-41" rx="4.5" ry="9.5" fill="#16a34a" stroke="#0f172a" stroke-width="1.4" />
+      <ellipse cx="15" cy="-42" rx="2.8" ry="6" fill="#090d16" />
+      <ellipse cx="27" cy="-41" rx="2.2" ry="5.5" fill="#090d16" />
+      <circle cx="13" cy="-46" r="2.2" fill="#ffffff" />
+      <circle cx="25" cy="-45" r="1.8" fill="#ffffff" />
+
+      <!-- Hocico durazno, nariz y sonrisa -->
+      <path d="M-14 -34 Q6 -36 30 -30 Q40 -26 36 -14 Q16 -6 -6 -10 Q-18 -14 -14 -34 Z" fill="url(#skinGrad)" stroke="#0f172a" stroke-width="2.5" />
+      <ellipse cx="38" cy="-29" rx="6" ry="4" fill="#0f172a" />
+      <path d="M12 -18 Q24 -14 31 -21" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" fill="none" />
+
+      <!-- Brazo delantero + guante -->
+      <path d="M16 0 L42 6 L48 -10" stroke="#f0b27a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="52" cy="-12" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+      <line x1="46" y1="-16" x2="58" y2="-10" stroke="#cbd5e1" stroke-width="2" />
+    </g>
+
+    <!-- ===== BANNER SUPERIOR: TRÁFICO PIXEL ===== -->
+    <g transform="translate(256, 86)">
+      <!-- Cinta inferior -->
+      <polygon points="-136,24 136,24 122,48 0,44 -122,48" fill="#0b152d" stroke="#f5b726" stroke-width="3" />
+      <text x="0" y="40" text-anchor="middle" font-family="'Courier New', monospace" font-size="16" font-weight="900" letter-spacing="2" fill="#ffe680">LIMA RUSH • 16-BIT</text>
+
+      <!-- Sombra/contorno grueso del título -->
+      <text x="-80" y="16" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="60" font-weight="900" fill="#060c1f" stroke="#060c1f" stroke-width="12" stroke-linejoin="round">TRÁFICO</text>
+      <text x="108" y="16" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="60" font-weight="900" fill="#060c1f" stroke="#060c1f" stroke-width="12" stroke-linejoin="round">PIXEL</text>
+
+      <!-- Relleno dorado y cian -->
+      <text x="-80" y="16" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="60" font-weight="900" fill="url(#goldGrad)">TRÁFICO</text>
+      <text x="108" y="16" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="60" font-weight="900" fill="url(#cyanGrad)">PIXEL</text>
+    </g>
+  </g>
+
+  <!-- ===== REMACHES DE ESQUINA Y ANILLOS DEL MARCO ===== -->
+  <g fill="url(#goldGrad)" stroke="#78350f" stroke-width="2">
+    <rect x="14" y="14" width="18" height="18" rx="4" />
+    <rect x="480" y="14" width="18" height="18" rx="4" />
+    <rect x="14" y="480" width="18" height="18" rx="4" />
+    <rect x="480" y="480" width="18" height="18" rx="4" />
+  </g>
+
+  <!-- Anillos dorados alrededor del marco -->
+  <g fill="none" stroke-width="5">
+    <!-- Arriba -->
+    <circle cx="96" cy="24" r="10" stroke="#92400e" /><circle cx="96" cy="24" r="10" stroke="#ffd447" stroke-width="3.5" />
+    <circle cx="416" cy="24" r="10" stroke="#92400e" /><circle cx="416" cy="24" r="10" stroke="#ffd447" stroke-width="3.5" />
+    <!-- Abajo -->
+    <circle cx="96" cy="488" r="11" stroke="#92400e" /><circle cx="96" cy="488" r="11" stroke="#ffd447" stroke-width="3.8" />
+    <circle cx="192" cy="488" r="10" stroke="#92400e" /><circle cx="192" cy="488" r="10" stroke="#ffd447" stroke-width="3.5" />
+    <circle cx="320" cy="488" r="10" stroke="#92400e" /><circle cx="320" cy="488" r="10" stroke="#ffd447" stroke-width="3.5" />
+    <circle cx="416" cy="488" r="11" stroke="#92400e" /><circle cx="416" cy="488" r="11" stroke="#ffd447" stroke-width="3.8" />
+    <!-- Izquierda -->
+    <circle cx="24" cy="112" r="10" stroke="#92400e" /><circle cx="24" cy="112" r="10" stroke="#ffd447" stroke-width="3.5" />
+    <circle cx="24" cy="400" r="10" stroke="#92400e" /><circle cx="24" cy="400" r="10" stroke="#ffd447" stroke-width="3.5" />
+    <!-- Derecha -->
+    <circle cx="488" cy="112" r="10" stroke="#92400e" /><circle cx="488" cy="112" r="10" stroke="#ffd447" stroke-width="3.5" />
+    <circle cx="488" cy="400" r="10" stroke="#92400e" /><circle cx="488" cy="400" r="10" stroke="#ffd447" stroke-width="3.5" />
+  </g>
+
+  <!-- Destellos pixel -->
+  <g fill="#fff6a8">
+    <polygon points="56,22 59,28 65,31 59,34 56,40 53,34 47,31 53,28" />
+    <polygon points="456,22 459,28 465,31 459,34 456,40 453,34 447,31 453,28" />
+    <polygon points="24,250 27,256 33,259 27,262 24,268 21,262 15,259 21,256" />
+    <polygon points="488,250 491,256 497,259 491,262 488,268 485,262 479,259 485,256" />
+    <polygon points="256,480 259,486 265,489 259,492 256,498 253,492 247,489 253,486" />
+  </g>
+</svg>
