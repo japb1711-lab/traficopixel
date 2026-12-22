@@ -9,9 +9,12 @@
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
 <meta name="mobile-web-app-capable" content="yes" />
   <title>TráficoPixel — LimaRush 16-BIT</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  #mapEl .leaflet-tile-pane {
+    filter: invert(92%) hue-rotate(180deg) brightness(88%) contrast(108%);
+  }
     :root {
       --bg: #070c18;
       --card: #10192e;
@@ -663,6 +666,42 @@
     };
   });
 
+  function drawSprite16Bit(ctx, x, y, scale, color, accent, isTainted, phase, isPlayer) {
+    const s = Math.max(0.65, scale);
+    const bob = Math.sin(phase) * (isPlayer ? 3.5 : 2);
+    const legSwing = Math.sin(phase * 1.4) * 4 * s;
+    const bodyCol = isTainted ? '#181828' : color;
+    const accCol = isTainted ? '#ff2a55' : accent;
+
+    // Sombra en el asfalto
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 14 * s, 11 * s, 4 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Piernas con zancada
+    ctx.fillStyle = '#1b2438';
+    ctx.fillRect(x - 7 * s, y + 3 * s + bob * 0.4, 5 * s, 10 * s + legSwing * 0.35);
+    ctx.fillRect(x + 2 * s, y + 3 * s + bob * 0.4, 5 * s, 10 * s - legSwing * 0.35);
+
+    // Torso / chaqueta 16-bit
+    ctx.fillStyle = bodyCol;
+    ctx.fillRect(x - 9 * s, y - 7 * s + bob, 18 * s, 12 * s);
+    ctx.fillStyle = accCol;
+    ctx.fillRect(x - 6 * s, y - 4 * s + bob, 12 * s, 4 * s);
+
+    // Brazos
+    ctx.fillStyle = accCol;
+    ctx.fillRect(x - 13 * s, y - 5 * s + bob - legSwing * 0.25, 4 * s, 9 * s);
+    ctx.fillRect(x + 9 * s, y - 5 * s + bob + legSwing * 0.25, 4 * s, 9 * s);
+
+    // Cabeza + detalle superior
+    ctx.fillStyle = bodyCol;
+    ctx.fillRect(x - 8 * s, y - 20 * s + bob, 16 * s, 13 * s);
+    ctx.fillStyle = accCol;
+    ctx.fillRect(x - 6 * s, y - 24 * s + bob, 12 * s, 5 * s);
+  }
+
   function drawFrame() {
     const w = canvas.width, h = canvas.height;
     // Cielo según envMode
@@ -681,6 +720,74 @@
       const bh = 22 + ((i * 19) % 42);
       ctx.fillRect(i * 32, h * 0.45 - bh, bw, bh);
     }
+
+    // Suelo + Carretera pseudo-3D
+    const horizon = h * 0.45;
+    roadOffset = (roadOffset + (speed * 0.08 + 1.2)) % 40;
+    for (let y = horizon; y < h; y += 4) {
+      const p = (y - horizon) / (h - horizon);
+      const stripe = Math.floor((p * 12 + roadOffset * 0.1) % 2) === 0;
+      ctx.fillStyle = envMode === 'night' ? (stripe ? '#0f1f1c' : '#0c1816') : (stripe ? '#1d6b38' : '#16522b');
+      ctx.fillRect(0, y, w, 4);
+
+      const roadW = 46 + p * 370;
+      const rx = (w - roadW) / 2;
+      ctx.fillStyle = stripe ? '#2a303f' : '#232836';
+      ctx.fillRect(rx, y, roadW, 4);
+
+      const curbW = 4 + p * 12;
+      ctx.fillStyle = stripe ? '#ff4455' : '#f1f5f9';
+      ctx.fillRect(rx - curbW, y, curbW, 4);
+      ctx.fillRect(rx + roadW, y, curbW, 4);
+
+      if (stripe) {
+        ctx.fillStyle = '#ffd447';
+        ctx.fillRect(w / 2 - 2, y, 4, 4);
+      }
+    }
+
+    // 11 Rivales en sprites 16-bit ordenados en Z
+    const nowPhase = Date.now() * (speed > 2 ? 0.02 : 0.006);
+    rivals.sort((a, b) => a.z - b.z).forEach((rv, idx) => {
+      rv.z -= (speed * 0.00018 - rv.spd * 0.15);
+      if (rv.z < 0.08) rv.z = 0.96;
+      if (rv.z > 0.98) rv.z = 0.12;
+      const p = rv.z;
+      const ry = horizon + p * (h - horizon - 30);
+      const rx = w / 2 + rv.lane * (20 + p * 65);
+      const scale = 0.42 + p * 0.72;
+
+      drawSprite16Bit(ctx, rx, ry, scale, rv.color, rv.accent, false, nowPhase + idx, false);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.max(8, Math.round(7 + p * 4))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`#${idx + 1} ${rv.name.toUpperCase()}`, rx, ry - 27 * scale);
+    });
+
+    // Jugador al frente (vista trasera 16-bit)
+    const ch = BASE_CHARS.find(c => c.id === state.selectedId) || BASE_CHARS[0];
+    const px = w / 2, py = h - 54;
+    if (speed >= 35) {
+      ctx.strokeStyle = 'rgba(56,214,255,0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(px, py - 6, 30, 0, Math.PI * 2); ctx.stroke();
+    }
+    drawSprite16Bit(ctx, px, py, 1.35, ch.color, ch.accent, state.isTaintedSelected, nowPhase, true);
+
+    // Lluvia limeña
+    if (envMode === 'rain') {
+      ctx.strokeStyle = 'rgba(170,220,255,0.55)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 36; i++) {
+        const lx = (i * 41 + Date.now() * 0.15) % w;
+        const ly = (i * 29 + Date.now() * 0.65) % h;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 5, ly + 12); ctx.stroke();
+      }
+    }
+
+    requestAnimationFrame(drawFrame);
+  }
 
     // Suelo + Carretera pseudo-3D
     const horizon = h * 0.45;
@@ -978,7 +1085,7 @@
     }
   };
 
-  // === 8. TABS & MAP INIT ===
+ // === 8. TABS & MAP INIT ===
   window.showTab = (id, btn) => {
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -987,8 +1094,30 @@
     if (id === 'mapa') {
       if (!map) {
         map = L.map('mapEl').setView([curLat, curLon], 13);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© OSM' }).addTo(map);
-        marker = L.circleMarker([curLat, curLon], { radius: 8, color: '#38d6ff', fillColor: '#ffd447', fillOpacity: 1 }).addTo(map);
+        const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        osmLayer.on('tileerror', () => {
+          const el = document.getElementById('mapEl');
+          if (el && !el.dataset.fallback) {
+            el.dataset.fallback = '1';
+            el.innerHTML =
+              '<div style="height:100%;display:grid;place-items:center;background:#0a1326;color:#9ed9ff;font-weight:700;padding:16px;text-align:center;">Sin tiles externos ahora — GPS activo en ' +
+              curLat.toFixed(4) +
+              ', ' +
+              curLon.toFixed(4) +
+              '</div>';
+          }
+        });
+
+        marker = L.circleMarker([curLat, curLon], {
+          radius: 8,
+          color: '#38d6ff',
+          fillColor: '#ffd447',
+          fillOpacity: 1
+        }).addTo(map);
       }
       setTimeout(() => map.invalidateSize(), 150);
     }
