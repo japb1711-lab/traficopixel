@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1224" />
+  <title>TráficoPixel — LimaRush 16-BIT</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #070c18;
+      --card: #10192e;
+      --card-2: #15223d;
+      --border: rgba(96, 198, 255, 0.32);
+      --accent: #38d6ff;
+      --gold: #ffd447;
+      --green: #38e58c;
+      --red: #ff5468;
+      --text: #eef7ff;
+      --muted: #8ea9cc;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #132144 0%, #070c18 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 78px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(7, 12, 24, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+    .brand { font-weight: 900; font-size: 15px; letter-spacing: 0.4px; color: var(--accent); }
+    .brand small { color: var(--gold); font-size: 11px; margin-left: 4px; }
+    .audio-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    main { max-width: 520px; margin: 0 auto; padding: 10px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* CANVAS WRAP */
+    .stage-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(56, 214, 255, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      background: #0b1428;
+    }
+    #raceCanvas { display: block; width: 100%; height: 270px; }
+    .weather-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(10, 16, 30, 0.8);
+      border: 1px solid rgba(110, 220, 255, 0.45);
+      color: #f4fbff;
+      font-size: 12px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+    .weather-badge small { color: #9ed9ff; font-weight: 600; font-size: 11px; }
+    .pos-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 20;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(10, 16, 30, 0.8);
+      border: 1px solid rgba(255, 212, 71, 0.6);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .hud-overlay {
+      position: absolute;
+      left: 10px; right: 10px; bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-box {
+      background: rgba(7, 13, 28, 0.78);
+      border: 1px solid rgba(96, 198, 255, 0.35);
+      border-radius: 12px;
+      padding: 7px 11px;
+      backdrop-filter: blur(4px);
+    }
+    .speed-val { font-size: 26px; font-weight: 900; font-style: italic; line-height: 1; }
+    .speed-val span { font-size: 11px; color: var(--muted); font-style: normal; margin-left: 2px; }
+    .hud-sub { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+    .charge-box { min-width: 170px; }
+    .charge-bar {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 4px 0;
+    }
+    .charge-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff5468, #ffd447, #38e58c);
+      transition: width 0.15s linear;
+    }
+
+    /* CARDS & CONTROLS */
+    .card {
+      background: linear-gradient(180deg, var(--card), #0d1629);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .radio-card { display: flex; gap: 10px; align-items: center; }
+    .avatar-box {
+      width: 50px; height: 50px; border-radius: 12px;
+      background: #172748;
+      border: 2px solid var(--accent);
+      display: grid; place-items: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .env-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 214, 255, 0.16);
+      border: 1px solid rgba(56, 214, 255, 0.45);
+      font-size: 11px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .radio-text { font-size: 12.5px; color: #dbeeff; line-height: 1.3; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    select, input, textarea {
+      width: 100%;
+      background: #0a1326;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+    .btn {
+      flex: 1;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-green { background: linear-gradient(180deg, #2ecc71, #1e9e56); border-color: #72ffb0; color: #051c0f; }
+    .btn-gold { background: linear-gradient(180deg, #ffd447, #d9a404); border-color: #fff0a6; color: #201700; }
+    .btn-red { background: linear-gradient(180deg, #ff5468, #c92d41); border-color: #ff9eaa; }
+    .btn-blue { background: linear-gradient(180deg, #2c8cff, #1a5dc4); border-color: #8bc2ff; }
+    .btn-sm { padding: 5px 10px; font-size: 11px; flex: 0 0 auto; border-radius: 999px; }
+
+    .slider-wrap { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    input[type="range"] { padding: 0; accent-color: var(--accent); }
+
+    /* GARAGE / ACHIEVEMENTS */
+    .grid-chars {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .char-card {
+      background: #0d172c;
+      border: 1px solid rgba(96, 198, 255, 0.25);
+      border-radius: 12px;
+      padding: 9px;
+      cursor: pointer;
+    }
+    .char-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+    .char-card.locked { opacity: 0.6; }
+    .char-top { display: flex; justify-content: space-between; align-items: center; }
+    .char-name { font-weight: 800; font-size: 12.5px; margin-top: 4px; }
+    .char-meta { font-size: 10.5px; color: var(--muted); }
+    .postit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+      background: #f5e6a3;
+      padding: 5px;
+      border-radius: 6px;
+    }
+    .stamp {
+      height: 16px;
+      border-radius: 3px;
+      background: rgba(60, 48, 20, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 900;
+      color: #2b2109;
+    }
+    .stamp.done { background: #1e1e1e; color: #ffd447; }
+    .stamp.hard { background: #7f0d1f; color: #ffe0e5; border: 1px solid #ff4b66; }
+
+    #mapEl { width: 100%; height: 290px; border-radius: 12px; border: 1px solid var(--border); }
+
+    /* BOTTOM NAV */
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(7, 12, 24, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+      z-index: 60;
+    }
+    nav button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    nav button.active {
+      color: var(--accent);
+      background: rgba(56, 214, 255, 0.14);
+      border-color: rgba(56, 214, 255, 0.45);
+    }
+    .toast {
+      position: fixed;
+      top: 64px; left: 50%; transform: translateX(-50%);
+      background: #10203e;
+      border: 2px solid var(--gold);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">TráficoPixel <small>LimaRush 16-BIT</small></div>
+  <div class="row" style="gap:6px;">
+    <button id="audioModeBtn" class="audio-btn" onclick="cycleAudioMode()">🎙️ SOLO VOZ</button>
+    <span style="font-size:11px;color:var(--gold);font-weight:800;" id="hdrAch">0/600</span>
+  </div>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<main>
+  <!-- TAB 1: PISTA -->
+  <section id="tab-pista" class="tab-pane active">
+    <div class="stage-wrap">
+      <div class="pos-badge" id="posBadge">P1 / 12</div>
+      <div id="weatherCornerBadge" class="weather-badge">
+        <span id="wcIcon">🌙</span>
+        <span id="wcTemp">--°C</span>
+        <small id="wcFeels">ST --°</small>
+      </div>
+      <canvas id="raceCanvas" width="480" height="270"></canvas>
+      <div class="hud-overlay">
+        <div class="hud-box">
+          <div class="speed-val"><span id="hudSpeed" style="font-size:26px;color:#fff;margin:0;">0</span><span>KM/H</span></div>
+          <div class="hud-sub" id="hudDistrict">Santiago de Surco</div>
+        </div>
+        <div class="hud-box charge-box">
+          <div class="row-between" style="font-size:10.5px;font-weight:800;">
+            <span style="color:var(--gold);">SPIN DASH</span>
+            <span id="hudCharge">0%</span>
+          </div>
+          <div class="charge-bar"><div class="charge-fill" id="chargeFill"></div></div>
+          <div class="row-between" style="font-size:10px;color:var(--muted);">
+            <span id="hudDist">0.00 km</span>
+            <span id="hudCoins" style="color:var(--gold);">● 0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card radio-card">
+      <div class="avatar-box" id="radioAvatar">🦔</div>
+      <div style="flex:1;min-width:0;">
+        <div class="row-between">
+          <strong style="font-size:12px;color:var(--gold);" id="radioTitle">SONIC • SOLO VOZ (SPOTIFY OK)</strong>
+        </div>
+        <div class="env-pill" id="envPill">🌙 Noche • Auto</div>
+        <div class="radio-text" id="radioText">Listo en Lima. Dale a Iniciar Carrera o prueba el simulador.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong style="font-size:11.5px;color:var(--gold);">MODO LIBRE / RUTAS DE LIMA</strong>
+        <div class="row" style="gap:6px;">
+          <button id="gpsToggleBtn" class="btn btn-sm btn-blue" onclick="toggleGPS()">GPS: OFF</button>
+          <button class="btn btn-sm" onclick="openWaze()">Waze ↗</button>
+        </div>
+      </div>
+
+      <select id="routeSelect" onchange="onRouteChange()">
+        <option value="free">Modo Libre GPS (Lima / Callao)</option>
+        <option value="sabogal">Hospital Alberto Sabogal (Bellavista)</option>
+        <option value="liga">Liga Contra el Cáncer (Pueblo Libre)</option>
+        <option value="ricardo">Clínica Ricardo Palma (Chorrillos)</option>
+        <option value="mediclin">Policlínico Mediclin (Ate-Salamanca)</option>
+        <option value="demo">Circuito Rápido Demo (2 km)</option>
+      </select>
+
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-green" onclick="startDemoSim()">▶ Simular Lince → Miraflores</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-blue" id="startBtn" onclick="toggleRace()">INICIAR CARRERA</button>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-red" onclick="setSimSpeed(5)">Semáforo (5)</button>
+        <button class="btn" onclick="setSimSpeed(28)">Av. (28)</button>
+        <button class="btn btn-green" onclick="setSimSpeed(55)">Libre (55)</button>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <button class="btn" onclick="manualRainToggle()">Lluvia (Test)</button>
+        <button class="btn" onclick="manualNightToggle()">Nocturno (Test)</button>
+        <button class="btn" onclick="syncRealWeatherAndTime()">Auto Clima</button>
+      </div>
+
+      <div class="slider-wrap">
+        <input type="range" id="speedSlider" min="0" max="90" value="0" oninput="setSimSpeed(Number(this.value))" />
+        <span style="font-size:12px;font-weight:800;min-width:58px;text-align:right;" id="sliderLbl">0 km/h</span>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-gold" onclick="finishRace(true)">🏁 Completar Ruta (Test)</button>
+        <button class="btn" onclick="completeTaintedTest()">⚡ Cumplir Tainted (Test)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MAPA -->
+  <section id="tab-mapa" class="tab-pane">
+    <div class="card">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong style="font-size:12.5px;color:var(--accent);">MAPA REAL DE LIMA</strong>
+        <span style="font-size:11px;color:var(--muted);" id="mapCoords">-12.14, -76.99</span>
+      </div>
+      <div id="mapEl"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: GARAJE (32 PERSONAJES + 16 MISIONES TAINTED) -->
+  <section id="tab-garaje" class="tab-pane">
+    <div class="card">
+      <div class="row-between">
+        <strong style="font-size:12.5px;color:var(--gold);">GARAJE (32 PERSONAJES)</strong>
+        <button class="btn btn-sm btn-gold" onclick="unlockAllDemo()">Desbloquear Todos</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <select id="filterGroup" onchange="renderGarage()">
+          <option value="all">Todos (16 Base + 16 Tainted)</option>
+          <option value="SEGA">SEGA / Arcade</option>
+          <option value="SNES">SNES</option>
+          <option value="ANIME">Anime</option>
+        </select>
+      </div>
+      <div id="taintedBanner" style="margin-top:8px;font-size:11.5px;color:#9ed9ff;"></div>
+      <div class="grid-chars" id="garageGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LOGROS (600 EXACTOS) -->
+  <section id="tab-logros" class="tab-pane">
+    <div class="card">
+      <div class="row-between">
+        <strong style="font-size:13px;color:var(--gold);">MOTOR DE 600 LOGROS</strong>
+        <span style="font-size:12px;font-weight:900;color:var(--green);" id="achPct">0.0%</span>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin:6px 0;">
+        192 Post-it Base + 192 Post-it Tainted + 32 Personajes + 45 Desafíos + 64 Ítems (40 Reliquias + 16 Ítems Malditos + 8 Trinkets) + 45 Hitos de Lima + 30 Secretos = <strong>600 exactos</strong>.
+      </p>
+      <div style="font-size:11px;font-family:monospace;background:#091020;padding:8px;border-radius:8px;word-break:break-all;border:1px solid var(--border);">
+        achBitsB64 (<span id="b64Len">100</span>): <span id="b64Preview" style="color:var(--accent);"></span>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-red" onclick="resetProgress()">Reiniciar Progreso Local</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SYNC FIRESTORE -->
+  <section id="tab-sync" class="tab-pane">
+    <div class="card">
+      <strong style="font-size:12.5px;color:var(--accent);">SYNC FIREBASE FIRESTORE</strong>
+      <p style="font-size:11.5px;color:var(--muted);margin:6px 0;">
+        Pega tu objeto JSON <code>firebaseConfig</code> (mismo proyecto de TurnoPixel). Usa la colección aislada <code>traficopixel_players</code> con 1 lectura / 1 escritura.
+      </p>
+      <textarea id="fbConfigInput" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-green" onclick="connectFirestore()">Conectar & Guardar</button>
+        <button class="btn btn-blue" onclick="loadFromFirestore()">Cargar Nube</button>
+      </div>
+      <div id="syncStatus" style="font-size:11.5px;color:var(--gold);margin-top:8px;">Estado: Solo almacenamiento local (localStorage).</div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" onclick="showTab('pista', this)">🏎️ PISTA</button>
+  <button onclick="showTab('mapa', this)">🗺️ MAPA</button>
+  <button onclick="showTab('garaje', this)">👾 GARAJE</button>
+  <button onclick="showTab('logros', this)">🏆 LOGROS</button>
+  <button onclick="showTab('sync', this)">☁️ SYNC</button>
+</nav>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  window._fb = { initializeApp, getFirestore, doc, setDoc, getDoc, db: null };
+</script>
+
+<script>
+  // === 1. ROSTER (16 BASE + 16 TAINTED = 32) ===
+  const BASE_CHARS = [
+    { id:'sonic', name:'Sonic', group:'SEGA', icon:'🦔', color:'#1e88ff', accent:'#ffd447', tainted:'Metal Sonic', cursedItem:'Anillo Negro', mission:'Ganar 1.° contra 12 rivales' },
+    { id:'axel', name:'Axel', group:'SEGA', icon:'🥊', color:'#f5f5f5', accent:'#ff5468', tainted:'Axel Corrupto', cursedItem:'Contrato de Mr. X', mission:'3 trancaderas y acabar Top 3' },
+    { id:'megaman', name:'Mega Man', group:'SEGA', icon:'🤖', color:'#00a8ff', accent:'#00e5ff', tainted:'Dark Mega Man', cursedItem:'Dark Chip', mission:'3 Boosts (35+ km/h) en 3 km+' },
+    { id:'mario', name:'Mario', group:'SNES', icon:'🍄', color:'#e53935', accent:'#1e88e5', tainted:'Shadow Mario', cursedItem:'Hongo Venenoso', mission:'Ganar 1.° con Hongo Venenoso' },
+    { id:'yoshi', name:'Yoshi', group:'SNES', icon:'🦖', color:'#43a047', accent:'#ff7043', tainted:'Boshi', cursedItem:'Huevo Agrietado', mission:'Cruzar 2 distritos y ganar 1.°' },
+    { id:'link', name:'Link', group:'SNES', icon:'🗡️', color:'#2e7d32', accent:'#ffd447', tainted:'Shadow Link', cursedItem:'Máscara de Majora', mission:'Terminar en modo Nocturno' },
+    { id:'samus', name:'Samus', group:'SNES', icon:'🚀', color:'#fb8c00', accent:'#e53935', tainted:'Dark Samus', cursedItem:'Núcleo Phazon', mission:'5 km+ con 50%+ turbo, Top 3' },
+    { id:'falcon', name:'C. Falcon', group:'SNES', icon:'🦅', color:'#1565c0', accent:'#ffca28', tainted:'Blood Falcon', cursedItem:'Reactor Carmesí', mission:'5 Boosts y ganar 1.°' },
+    { id:'goku', name:'Goku', group:'ANIME', icon:'🔥', color:'#ff6d00', accent:'#1e88e5', tainted:'Goku Black', cursedItem:'Anillo del Tiempo', mission:'5 km+ sin reiniciar en 1.°' },
+    { id:'seiya', name:'Seiya', group:'ANIME', icon:'☄️', color:'#e53935', accent:'#ffd447', tainted:'Pegaso Negro', cursedItem:'Sello de Sapuris', mission:'5 min en tráfico y Top 3' },
+    { id:'luffy', name:'Luffy', group:'ANIME', icon:'🏴‍☠️', color:'#d32f2f', accent:'#ffeb3b', tainted:'Nightmare Luffy', cursedItem:'Sombra Thriller Bark', mission:'Ganar 1.° con Lluvia Limeña' },
+    { id:'ichigo', name:'Ichigo', group:'ANIME', icon:'⚔️', color:'#212121', accent:'#ff6d00', tainted:'Hollow Ichigo', cursedItem:'Máscara Hollow', mission:'Remontar de P8+ a P1' },
+    { id:'naruto', name:'Naruto', group:'ANIME', icon:'🍥', color:'#ff9100', accent:'#1565c0', tainted:'Kurama Naruto', cursedItem:'Sello de Kurama', mission:'Llenar 100% turbo 3 veces' },
+    { id:'deku', name:'Deku', group:'ANIME', icon:'⚡', color:'#00897b', accent:'#ff5252', tainted:'Dark Deku', cursedItem:'Bufanda Rasgada', mission:'3 distritos y Top 3' },
+    { id:'sailor', name:'Sailor Moon', group:'ANIME', icon:'🌙', color:'#1e88e5', accent:'#ffeb3b', tainted:'Dark Sailor Moon', cursedItem:'Cristal Negro', mission:'3 km+ en Nocturno Top 5' },
+    { id:'tanjiro', name:'Tanjiro', group:'ANIME', icon:'🌊', color:'#00796b', accent:'#212121', tainted:'Demon Tanjiro', cursedItem:'Sangre de Muzan', mission:'3 min tráfico y ganar 1.°' }
+  ];
+
+  const DISTRICTS = [
+    { name:'Santiago de Surco', lat:-12.14, lon:-76.99 },
+    { name:'Lince', lat:-12.084, lon:-77.035 },
+    { name:'San Isidro', lat:-12.097, lon:-77.030 },
+    { name:'Miraflores', lat:-12.121, lon:-77.029 },
+    { name:'Pueblo Libre', lat:-12.075, lon:-77.063 },
+    { name:'Bellavista (Callao)', lat:-12.062, lon:-77.125 },
+    { name:'Chorrillos', lat:-12.172, lon:-77.015 },
+    { name:'Ate-Salamanca', lat:-12.073, lon:-76.985 }
+  ];
+
+  // === 2. ESTADO + BITFIELDS EXACTOS (600 LOGROS = 75 bytes = 100 chars Base64) ===
+  const SAVE_KEY = 'traficopixel_state_v1';
+  let state = loadState();
+  let raceActive = false;
+  let simInterval = null;
+  let gpsWatchId = null;
+  let speed = 0;
+  let charge = 0;
+  let distKm = 0;
+  let coins = 0;
+  let positionRank = 1;
+  let audioMode = 'voz'; // 'voz' | 'full' | 'mute'
+  let envMode = 'night'; // 'day' | 'sunset' | 'night' | 'rain'
+  let manualWeatherOverride = false;
+  let curLat = -12.14, curLon = -76.99;
+  let map, marker;
+
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (s && Array.isArray(s.achBytes) && s.achBytes.length === 75) return s;
+    } catch {}
+    const achBytes = new Array(75).fill(0);
+    const hardBytes = new Array(48).fill(0);
+    // Logro #0 (Sonic desbloqueado)
+    achBytes[0] |= 1;
+    return {
+      selectedId: 'sonic',
+      isTaintedSelected: false,
+      cursedEquippedFor: null,
+      taintedConditionDone: false,
+      unlockedTainted: [],
+      allUnlockedDemo: false,
+      achBytes,
+      hardBytes,
+      totalCoins: 0,
+      totalKm: 0
+    };
+  }
+  function saveState() {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    updateAchUI();
+  }
+  function bytesToB64(arr) {
+    let bin = '';
+    for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+    return btoa(bin);
+  }
+  function setBit(arr, idx) {
+    if (idx < 0 || idx >= arr.length * 8) return false;
+    const b = idx >> 3, o = idx & 7;
+    if ((arr[b] & (1 << o)) !== 0) return false;
+    arr[b] |= (1 << o);
+    return true;
+  }
+  function hasBit(arr, idx) {
+    return (arr[idx >> 3] & (1 << (idx & 7))) !== 0;
+  }
+  function countBits(arr, maxBits) {
+    let c = 0;
+    for (let i = 0; i < maxBits; i++) if (hasBit(arr, i)) c++;
+    return c;
+  }
+
+  function updateAchUI() {
+    const cnt = countBits(state.achBytes, 600);
+    document.getElementById('hdrAch').textContent = `${cnt}/600`;
+    document.getElementById('achPct').textContent = `${((cnt / 600) * 100).toFixed(1)}%`;
+    const b64 = bytesToB64(state.achBytes);
+    document.getElementById('b64Len').textContent = b64.length;
+    document.getElementById('b64Preview').textContent = b64.slice(0, 48) + '…';
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => el.style.display = 'none', 2800);
+  }
+
+  function speak(msg) {
+    document.getElementById('radioText').textContent = msg;
+    if (audioMode === 'mute') return;
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = 'es-PE';
+      u.rate = 1.08;
+      window.speechSynthesis.speak(u);
+    }
+  }
+
+  window.cycleAudioMode = () => {
+    const order = ['voz', 'full', 'mute'];
+    audioMode = order[(order.indexOf(audioMode) + 1) % order.length];
+    const lbl = { voz:'🎙️ SOLO VOZ', full:'🔊 VOZ+SFX', mute:'🔇 MUTE' }[audioMode];
+    document.getElementById('audioModeBtn').textContent = lbl;
+    const ch = BASE_CHARS.find(c => c.id === state.selectedId) || BASE_CHARS[0];
+    document.getElementById('radioTitle').textContent = `${ch.name.toUpperCase()} • ${lbl} ${audioMode === 'voz' ? '(SPOTIFY OK)' : ''}`;
+  };
+
+  // === 3. CLIMA Y HORA REAL AUTOMÁTICOS (OPEN-METEO) ===
+  function applyEnvMode(mode, label, icon, isAuto = true) {
+    envMode = mode;
+    const pill = document.getElementById('envPill');
+    if (pill) pill.textContent = `${icon} ${label}${isAuto ? ' • Auto' : ' • Test'}`;
+    const wcIcon = document.getElementById('wcIcon');
+    if (wcIcon) wcIcon.textContent = icon;
+  }
+
+  window.syncRealWeatherAndTime = async (lat = curLat, lon = curLon) => {
+    manualWeatherOverride = false;
+    const hour = new Date().getHours();
+    let mode = 'day', label = 'Día', icon = '☀️';
+    if (hour >= 17 && hour < 19) { mode = 'sunset'; label = 'Tarde'; icon = '🌇'; }
+    else if (hour >= 19 || hour < 6) { mode = 'night'; label = 'Noche'; icon = '🌙'; }
+
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,precipitation,weather_code&timezone=America/Lima`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const cur = data.current;
+      const temp = Math.round(cur.temperature_2m);
+      const feels = Math.round(cur.apparent_temperature);
+      const wmo = cur.weather_code;
+      const isRain = cur.precipitation > 0 || (wmo >= 51 && wmo <= 67) || (wmo >= 80 && wmo <= 99);
+      if (isRain) { mode = 'rain'; label = 'Lluvia'; icon = '🌧️'; }
+      document.getElementById('wcTemp').textContent = `${temp}°C`;
+      document.getElementById('wcFeels').textContent = `ST ${feels}°`;
+    } catch {
+      document.getElementById('wcTemp').textContent = '--°C';
+      document.getElementById('wcFeels').textContent = 'ST --°';
+    }
+    applyEnvMode(mode, label, icon, true);
+  };
+
+  window.manualRainToggle = () => {
+    manualWeatherOverride = true;
+    applyEnvMode(envMode === 'rain' ? 'night' : 'rain', envMode === 'rain' ? 'Noche' : 'Lluvia', envMode === 'rain' ? '🌙' : '🌧️', false);
+  };
+  window.manualNightToggle = () => {
+    manualWeatherOverride = true;
+    applyEnvMode(envMode === 'night' ? 'day' : 'night', envMode === 'night' ? 'Día' : 'Noche', envMode === 'night' ? '☀️' : '🌙', false);
+  };
+
+  // === 4. CANVAS 16-BIT PSEUDO-3D (12 CORREDORES) ===
+  const canvas = document.getElementById('raceCanvas');
+  const ctx = canvas.getContext('2d');
+  let roadOffset = 0;
+
+  const rivals = Array.from({ length: 11 }, (_, i) => {
+    const c = BASE_CHARS[(i + 1) % BASE_CHARS.length];
+    return {
+      name: c.name,
+      color: c.color,
+      accent: c.accent,
+      lane: (i % 5) - 2,
+      z: 0.15 + (i * 0.075),
+      spd: 0.002 + Math.random() * 0.0025
+    };
+  });
+
+  function drawFrame() {
+    const w = canvas.width, h = canvas.height;
+    // Cielo según envMode
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.45);
+    if (envMode === 'night') { sky.addColorStop(0, '#050817'); sky.addColorStop(1, '#1a2752'); }
+    else if (envMode === 'sunset') { sky.addColorStop(0, '#3a1c5c'); sky.addColorStop(1, '#ff7e47'); }
+    else if (envMode === 'rain') { sky.addColorStop(0, '#1e2c3d'); sky.addColorStop(1, '#44586e'); }
+    else { sky.addColorStop(0, '#1c6ef3'); sky.addColorStop(1, '#79d7ff'); }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h * 0.45);
+
+    // Silueta Lima
+    ctx.fillStyle = envMode === 'day' ? '#2c4f82' : '#0b1224';
+    for (let i = 0; i < 16; i++) {
+      const bw = 28 + (i % 3) * 14;
+      const bh = 22 + ((i * 19) % 42);
+      ctx.fillRect(i * 32, h * 0.45 - bh, bw, bh);
+    }
+
+    // Suelo + Carretera pseudo-3D
+    const horizon = h * 0.45;
+    roadOffset = (roadOffset + (speed * 0.08 + 1.2)) % 40;
+    for (let y = horizon; y < h; y += 4) {
+      const p = (y - horizon) / (h - horizon);
+      const stripe = Math.floor((p * 12 + roadOffset * 0.1) % 2) === 0;
+      ctx.fillStyle = envMode === 'night' ? (stripe ? '#0f1f1c' : '#0c1816') : (stripe ? '#1d6b38' : '#16522b');
+      ctx.fillRect(0, y, w, 4);
+
+      const roadW = 46 + p * 370;
+      const rx = (w - roadW) / 2;
+      ctx.fillStyle = stripe ? '#2a303f' : '#232836';
+      ctx.fillRect(rx, y, roadW, 4);
+
+      const curbW = 4 + p * 12;
+      ctx.fillStyle = stripe ? '#ff4455' : '#f1f5f9';
+      ctx.fillRect(rx - curbW, y, curbW, 4);
+      ctx.fillRect(rx + roadW, y, curbW, 4);
+
+      if (stripe) {
+        ctx.fillStyle = '#ffd447';
+        ctx.fillRect(w / 2 - 2, y, 4, 4);
+      }
+    }
+
+    // 11 Rivales ordenados en Z
+    rivals.sort((a, b) => a.z - b.z).forEach((rv, idx) => {
+      rv.z -= (speed * 0.00018 - rv.spd * 0.15);
+      if (rv.z < 0.08) rv.z = 0.96;
+      if (rv.z > 0.98) rv.z = 0.12;
+      const p = rv.z;
+      const ry = horizon + p * (h - horizon - 28);
+      const rx = w / 2 + rv.lane * (20 + p * 65);
+      const sz = 10 + p * 22;
+
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath(); ctx.ellipse(rx, ry + sz * 0.55, sz * 0.55, sz * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rv.color;
+      ctx.beginPath(); ctx.arc(rx, ry, sz * 0.45, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rv.accent;
+      ctx.fillRect(rx - sz * 0.28, ry - sz * 0.1, sz * 0.56, sz * 0.18);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.max(8, Math.round(7 + p * 4))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`#${idx + 1} ${rv.name.toUpperCase()}`, rx, ry - sz * 0.58);
+    });
+
+    // Jugador (vista trasera 16-bit)
+    const ch = BASE_CHARS.find(c => c.id === state.selectedId) || BASE_CHARS[0];
+    const px = w / 2, py = h - 54;
+    const bob = Math.sin(Date.now() * (speed > 2 ? 0.02 : 0.006)) * (speed > 2 ? 5 : 2);
+    if (speed >= 35) {
+      ctx.strokeStyle = 'rgba(56,214,255,0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(px, py + bob, 26, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse(px, py + 24, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = state.isTaintedSelected ? '#1a1a2e' : ch.color;
+    ctx.beginPath(); ctx.arc(px, py + bob, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = state.isTaintedSelected ? '#ff3355' : ch.accent;
+    ctx.beginPath(); ctx.arc(px, py + bob - 4, 9, 0, Math.PI * 2); ctx.fill();
+
+    // Lluvia limeña
+    if (envMode === 'rain') {
+      ctx.strokeStyle = 'rgba(170,220,255,0.55)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 36; i++) {
+        const lx = (i * 41 + Date.now() * 0.15) % w;
+        const ly = (i * 29 + Date.now() * 0.65) % h;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 5, ly + 12); ctx.stroke();
+      }
+    }
+
+    requestAnimationFrame(drawFrame);
+  }
+
+  // === 5. SIMULADOR / GPS / CARRERA ===
+  function updateHUD() {
+    document.getElementById('hudSpeed').textContent = Math.round(speed);
+    document.getElementById('sliderLbl').textContent = `${Math.round(speed)} km/h`;
+    document.getElementById('speedSlider').value = Math.round(speed);
+    document.getElementById('hudCharge').textContent = `${Math.round(charge)}%`;
+    document.getElementById('chargeFill').style.width = `${Math.round(charge)}%`;
+    document.getElementById('hudDist').textContent = `${distKm.toFixed(2)} km`;
+    document.getElementById('hudCoins').textContent = `● ${coins}`;
+    document.getElementById('posBadge').textContent = `P${positionRank} / 12`;
+  }
+
+  window.setSimSpeed = (v) => {
+    speed = Math.max(0, Math.min(90, v));
+    if (speed <= 12) charge = Math.min(100, charge + 4);
+    else if (speed >= 35 && charge > 0) {
+      charge = Math.max(0, charge - 6);
+      positionRank = Math.max(1, positionRank - (Math.random() < 0.25 ? 1 : 0));
+    }
+    distKm += speed / 3600;
+    coins += speed >= 35 ? 2 : 1;
+    updateHUD();
+  };
+
+  window.toggleRace = () => {
+    raceActive = !raceActive;
+    document.getElementById('startBtn').textContent = raceActive ? 'PAUSAR CARRERA' : 'INICIAR CARRERA';
+    if (raceActive) {
+      speak('¡Carrera iniciada en Lima! Maneja seguro, te aviso los adelantamientos.');
+      if (!simInterval) simInterval = setInterval(() => {
+        if (!raceActive) return;
+        setSimSpeed(speed);
+      }, 1000);
+    }
+  };
+
+  window.startDemoSim = () => {
+    raceActive = true;
+    document.getElementById('startBtn').textContent = 'PAUSAR CARRERA';
+    const seq = [
+      { d:'Lince', s:8, m:'Semáforo en Av. Arequipa (Lince): cargando Spin Dash.' },
+      { d:'San Isidro', s:42, m:'¡Tramo libre en San Isidro! Boost automático activado.' },
+      { d:'Miraflores', s:58, m:'Llegando a Miraflores. ¡Adelantas al pelotón!' }
+    ];
+    let step = 0;
+    const run = () => {
+      const cur = seq[step % seq.length];
+      document.getElementById('hudDistrict').textContent = cur.d;
+      setSimSpeed(cur.s);
+      speak(cur.m);
+      step++;
+      if (step < 4) setTimeout(run, 3200);
+    };
+    run();
+  };
+
+  window.completeTaintedTest = () => {
+    state.taintedConditionDone = true;
+    saveState();
+    speak('Condición Tainted lista. Completa la ruta para desbloquear la variante oscura.');
+    showToast('⚡ Condición Tainted cumplida. Ahora pulsa Completar Ruta (Test).');
+  };
+
+  window.finishRace = () => {
+    const chIdx = BASE_CHARS.findIndex(c => c.id === state.selectedId);
+    const ch = BASE_CHARS[Math.max(0, chIdx)];
+    let newAch = 0;
+    // Post-it stamp
+    const markOffset = (state.isTaintedSelected ? 192 : 0) + chIdx * 12;
+    for (let m = 0; m < 12; m++) {
+      if (setBit(state.achBytes, markOffset + m)) { newAch++; break; }
+    }
+    // Unlock tainted if mission done
+    if (state.taintedConditionDone && !state.unlockedTainted.includes(ch.id)) {
+      state.unlockedTainted.push(ch.id);
+      setBit(state.achBytes, 384 + 16 + chIdx);
+      state.taintedConditionDone = false;
+      newAch++;
+      showToast(`🔓 UNLOCKED! ${ch.tainted} desbloqueado`);
+    } else {
+      showToast(`🏁 Meta cruzada en P${positionRank}. +${newAch} logro nuevo.`);
+    }
+    state.totalCoins += coins;
+    state.totalKm += distKm;
+    coins = 0; distKm = 0;
+    saveState();
+    renderGarage();
+    speak(`¡Ruta completada en puesto ${positionRank}! ${newAch} logro nuevo.`);
+  };
+
+  window.toggleGPS = () => {
+    const btn = document.getElementById('gpsToggleBtn');
+    if (gpsWatchId !== null) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+      btn.textContent = 'GPS: OFF';
+      return;
+    }
+    if (!navigator.geolocation) { showToast('GPS no disponible.'); return; }
+    btn.textContent = 'GPS: ON';
+    gpsWatchId = navigator.geolocation.watchPosition((pos) => {
+      curLat = pos.coords.latitude;
+      curLon = pos.coords.longitude;
+      document.getElementById('mapCoords').textContent = `${curLat.toFixed(4)}, ${curLon.toFixed(4)}`;
+      if (pos.coords.speed != null) speed = Math.max(0, pos.coords.speed * 3.6);
+      if (marker) { marker.setLatLng([curLat, curLon]); map.panTo([curLat, curLon]); }
+      // Distrito más cercano
+      let best = DISTRICTS[0], bd = 999;
+      DISTRICTS.forEach(d => {
+        const dist = Math.hypot(d.lat - curLat, d.lon - curLon);
+        if (dist < bd) { bd = dist; best = d; }
+      });
+      document.getElementById('hudDistrict').textContent = best.name;
+      updateHUD();
+    }, () => {}, { enableHighAccuracy: true });
+  };
+
+  window.openWaze = () => {
+    const route = document.getElementById('routeSelect').value;
+    const dest = {
+      sabogal: 'Hospital Alberto Sabogal Sologuren Callao',
+      liga: 'Liga Contra el Cancer Pueblo Libre',
+      ricardo: 'Clinica Ricardo Palma Chorrillos',
+      mediclin: 'Policlinico Mediclin Ate Salamanca'
+    }[route] || 'Miraflores Lima';
+    window.open(`https://waze.com/ul?q=${encodeURIComponent(dest)}&navigate=yes`, '_blank');
+  };
+
+  window.onRouteChange = () => {
+    const v = document.getElementById('routeSelect').value;
+    if (v === 'free') speak('Modo Libre GPS activado.');
+  };
+
+  // === 6. GARAJE & POST-IT ===
+  window.renderGarage = () => {
+    const filter = document.getElementById('filterGroup').value;
+    const grid = document.getElementById('garageGrid');
+    grid.innerHTML = '';
+    BASE_CHARS.forEach((c, idx) => {
+      if (filter !== 'all' && c.group !== filter) return;
+      const unlockedT = state.allUnlockedDemo || state.unlockedTainted.includes(c.id);
+      const card = document.createElement('div');
+      card.className = `char-card ${state.selectedId === c.id ? 'selected' : ''}`;
+      let stampsHtml = '';
+      for (let m = 0; m < 12; m++) {
+        const done = hasBit(state.achBytes, idx * 12 + m);
+        stampsHtml += `<div class="stamp ${done ? 'done' : ''}">${done ? '★' : m + 1}</div>`;
+      }
+      card.innerHTML = `
+        <div class="char-top">
+          <span style="font-size:20px;">${c.icon}</span>
+          <span style="font-size:10px;color:var(--accent);font-weight:800;">${c.group}</span>
+        </div>
+        <div class="char-name">${c.name}</div>
+        <div class="char-meta">Tainted: ${unlockedT ? '✅ ' + c.tainted : '🔒 ' + c.cursedItem}</div>
+        <div class="postit-grid">${stampsHtml}</div>
+      `;
+      card.onclick = () => {
+        state.selectedId = c.id;
+        state.isTaintedSelected = false;
+        state.cursedEquippedFor = unlockedT ? null : c.id;
+        document.getElementById('radioAvatar').textContent = c.icon;
+        document.getElementById('taintedBanner').textContent = unlockedT
+          ? `✅ ${c.tainted} desbloqueado.`
+          : `🔥 Misión Tainted de ${c.name}: Equipa ${c.cursedItem} — ${c.mission}.`;
+        saveState();
+        renderGarage();
+      };
+      grid.appendChild(card);
+    });
+  };
+
+  window.unlockAllDemo = () => {
+    state.allUnlockedDemo = true;
+    state.unlockedTainted = BASE_CHARS.map(c => c.id);
+    saveState();
+    renderGarage();
+    showToast('Modo Demo: los 32 personajes desbloqueados.');
+  };
+
+  window.resetProgress = () => {
+    localStorage.removeItem(SAVE_KEY);
+    state = loadState();
+    saveState();
+    renderGarage();
+    showToast('Progreso reiniciado.');
+  };
+
+  // === 7. FIRESTORE SYNC ===
+  window.connectFirestore = async () => {
+    try {
+      const cfg = JSON.parse(document.getElementById('fbConfigInput').value);
+      const app = window._fb.initializeApp(cfg);
+      window._fb.db = window._fb.getFirestore(app);
+      const payload = {
+        achBitsB64: bytesToB64(state.achBytes),
+        hardBitsB64: bytesToB64(state.hardBytes),
+        totalCoins: state.totalCoins,
+        totalKm: Number(state.totalKm.toFixed(2)),
+        updatedAt: new Date().toISOString()
+      };
+      await window._fb.setDoc(window._fb.doc(window._fb.db, 'traficopixel_players', 'andres_main'), payload, { merge: true });
+      document.getElementById('syncStatus').textContent = 'Estado: Sincronizado en traficopixel_players (1 escritura).';
+      showToast('☁️ Guardado en Firebase Firestore.');
+    } catch (e) {
+      document.getElementById('syncStatus').textContent = 'Error: verifica tu JSON de firebaseConfig.';
+    }
+  };
+
+  window.loadFromFirestore = async () => {
+    if (!window._fb.db) { showToast('Primero pega tu config y pulsa Conectar.'); return; }
+    const snap = await window._fb.getDoc(window._fb.doc(window._fb.db, 'traficopixel_players', 'andres_main'));
+    if (snap.exists()) {
+      document.getElementById('syncStatus').textContent = 'Estado: Datos cargados desde Firestore.';
+      showToast('☁️ Datos cargados.');
+    }
+  };
+
+  // === 8. TABS & MAP INIT ===
+  window.showTab = (id, btn) => {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${id}`).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'mapa') {
+      if (!map) {
+        map = L.map('mapEl').setView([curLat, curLon], 13);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© OSM' }).addTo(map);
+        marker = L.circleMarker([curLat, curLon], { radius: 8, color: '#38d6ff', fillColor: '#ffd447', fillOpacity: 1 }).addTo(map);
+      }
+      setTimeout(() => map.invalidateSize(), 150);
+    }
+  };
+
+  // INIT
+  renderGarage();
+  updateAchUI();
+  updateHUD();
+  drawFrame();
+  syncRealWeatherAndTime();
+  setInterval(() => { if (!manualWeatherOverride) syncRealWeatherAndTime(); }, 10 * 60 * 1000);
+</script>
+</body>
+</html>
