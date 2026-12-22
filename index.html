@@ -178,6 +178,17 @@
       font-weight: 700;
       font-size: 10px;
     }
+    .meta-checker-bar {
+      height: 10px;
+      background-image:
+        linear-gradient(45deg, #f8fafc 25%, transparent 25%),
+        linear-gradient(-45deg, #f8fafc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f8fafc 75%),
+        linear-gradient(-45deg, transparent 75%, #f8fafc 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+      background-color: #0b1224;
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #060913; }
     ::-webkit-scrollbar-thumb { background: #2c4780; border-radius: 99px; }
@@ -190,8 +201,8 @@
     <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
       <!-- Brand -->
       <div class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563eb] via-[#22e3ff] to-[#ffcc33] border-2 border-[#fff3a1] flex items-center justify-center shadow-lg shrink-0">
-          <span class="font-bold italic text-sm text-[#061229]">TP</span>
+        <div class="w-9 h-9 rounded-xl bg-[#0b1428] border-2 border-[#ffcc33] overflow-hidden shadow-lg shrink-0">
+          <img src="./icon.svg" alt="TráficoPixel — Sonic en Lima" class="w-full h-full object-cover block" />
         </div>
         <div class="min-w-0">
           <h1 class="font-bold italic text-sm sm:text-base leading-none text-white text-shadow-16 truncate">
@@ -290,6 +301,19 @@
           <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
             <div id="hud-phase-pill" class="px-3 py-1 rounded-full border-2 border-cyan-300 bg-cyan-500/25 backdrop-blur-sm font-bold italic text-[10px] sm:text-xs text-cyan-100 tracking-wider shadow-lg whitespace-nowrap">
               LIVE ATTRACT • LINCE → MIRAFLORES
+            </div>
+          </div>
+
+          <!-- META Finish Banner Overlay over the race scene -->
+          <div id="canvas-meta-overlay" class="hidden absolute inset-x-0 top-14 z-30 flex flex-col items-center px-3 pointer-events-none">
+            <div class="bg-[#060b1c]/92 border-2 border-[#ffcc33] rounded-2xl overflow-hidden shadow-2xl text-center max-w-xs w-full pointer-events-auto">
+              <div class="meta-checker-bar"></div>
+              <div class="px-4 py-2.5 space-y-1.5">
+                <div class="font-pixel text-lg sm:text-2xl text-[#ffcc33] tracking-widest text-shadow-16">META</div>
+                <div id="canvas-meta-sub" class="text-[11px] font-bold text-cyan-200">1° / 12 • 00:00 • 0.00 km</div>
+                <button onclick="reopenResultsModal()" class="gen-btn gen-btn-gold w-full py-1.5 rounded-lg text-[10px] font-bold">Ver Tabla de Posiciones (12)</button>
+              </div>
+              <div class="meta-checker-bar"></div>
             </div>
           </div>
 
@@ -396,10 +420,10 @@
               <span class="text-slate-300">Distritos: <strong id="unique-districts-lbl" class="text-[#ffcc33]">1</strong>/25</span>
             </div>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button id="btn-sim-lm" onclick="startLinceMirafloresSim()" class="gen-btn gen-btn-emerald py-2.5 px-3 rounded-xl font-bold italic text-xs">▶ Simular Lince → Miraflores</button>
-            <button id="btn-start-race" onclick="toggleStartRace()" class="gen-btn py-2.5 px-3 rounded-xl font-bold italic text-xs text-white">INICIAR CARRERA</button>
+            <button id="btn-start-race" onclick="toggleStartRace()" class="gen-btn py-2.5 px-3 rounded-xl font-bold italic text-xs text-white">▶ INICIAR CARRERA</button>
+            <button id="btn-finish-race" onclick="finishRaceManually()" class="gen-btn gen-btn-danger py-2.5 px-3 rounded-xl font-bold italic text-xs text-white opacity-60">🏁 FINALIZAR CARRERA</button>
           </div>
 
           <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[10px] font-bold">
@@ -740,17 +764,59 @@
   </div>
 
   <!-- Results Summary Modal -->
-  <div id="results-modal" class="fixed inset-0 z-[1200] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="gen-panel rounded-2xl max-w-md w-full p-5 text-center space-y-3 border-[#ffcc33]">
-      <div class="font-bold italic text-xs text-amber-200 tracking-widest">RUTA COMPLETADA</div>
-      <div id="res-rank" class="font-bold italic text-4xl text-white text-shadow-16">1° / 12</div>
-      <div id="res-mark-badge" class="py-1.5 px-3 rounded-lg bg-cyan-500/20 border border-cyan-300 text-xs font-bold text-cyan-100"></div>
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <div class="bg-[#080f22] rounded-xl p-2 border border-slate-700"><div class="text-[10px] text-slate-400">XP</div><div id="res-xp" class="text-lg font-bold text-cyan-300">+0</div></div>
-        <div class="bg-[#080f22] rounded-xl p-2 border border-slate-700"><div class="text-[10px] text-slate-400">ANILLOS</div><div id="res-rings" class="text-lg font-bold text-[#ffcc33]">+0</div></div>
+  <div id="results-modal" class="fixed inset-0 z-[1200] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="gen-panel rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border-2 border-[#ffcc33] shadow-2xl">
+      <div class="meta-checker-bar rounded-t-2xl"></div>
+      <div class="p-4 sm:p-5 space-y-3 text-center">
+        <div>
+          <div class="font-pixel text-xl sm:text-2xl text-[#ffcc33] tracking-widest text-shadow-16">🏁 META 🏁</div>
+          <div id="res-route-sub" class="font-bold italic text-[11px] text-cyan-200 mt-1">CARRERA FINALIZADA</div>
+        </div>
+
+        <div id="res-rank" class="font-bold italic text-4xl text-white text-shadow-16 leading-none">1° / 12</div>
+        <div id="res-mark-badge" class="py-1.5 px-3 rounded-lg bg-cyan-500/20 border border-cyan-300 text-xs font-bold text-cyan-100"></div>
+
+        <!-- 4 Core Race Statistics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="bg-[#080f22] rounded-xl p-2 border border-slate-700">
+            <div class="text-[9px] text-slate-400 font-bold">TIEMPO</div>
+            <div id="res-time" class="text-base font-bold text-white">00:00</div>
+          </div>
+          <div class="bg-[#080f22] rounded-xl p-2 border border-slate-700">
+            <div class="text-[9px] text-slate-400 font-bold">VEL. PROM.</div>
+            <div id="res-avg-speed" class="text-base font-bold text-emerald-300">0.0 km/h</div>
+          </div>
+          <div class="bg-[#080f22] rounded-xl p-2 border border-slate-700">
+            <div class="text-[9px] text-slate-400 font-bold">PUNTOS (XP)</div>
+            <div id="res-xp" class="text-base font-bold text-cyan-300">+0</div>
+          </div>
+          <div class="bg-[#080f22] rounded-xl p-2 border border-slate-700">
+            <div class="text-[9px] text-slate-400 font-bold">DISTANCIA</div>
+            <div id="res-dist" class="text-base font-bold text-amber-300">0.00 km</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 text-xs bg-[#070d1f] border border-slate-700/80 rounded-xl px-3 py-1.5">
+          <span class="text-slate-300">Anillos ganados: <strong id="res-rings" class="text-[#ffcc33]">+0</strong></span>
+          <span class="opacity-30">|</span>
+          <span id="res-unlocks-summary" class="text-emerald-300 font-bold"></span>
+        </div>
+
+        <!-- Full 12-Competitor Standings Table -->
+        <div class="bg-[#060b19] border border-[#2f4980] rounded-xl p-2.5 text-left space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-bold text-[#ffcc33] px-1">
+            <span>CLASIFICACIÓN FINAL (<span id="res-total-racers">12</span> COMPETIDORES)</span>
+            <span>DIST. / DIF.</span>
+          </div>
+          <div id="res-standings-list" class="space-y-1 max-h-56 overflow-y-auto pr-0.5 text-xs"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="startNewRaceFromModal()" class="gen-btn gen-btn-gold py-2.5 rounded-xl font-bold italic text-xs sm:text-sm">NUEVA CARRERA</button>
+          <button onclick="closeResultsModal()" class="gen-btn gen-btn-emerald py-2.5 rounded-xl font-bold italic text-xs sm:text-sm">VER ESCENA META</button>
+        </div>
       </div>
-      <div id="res-unlocks-summary" class="text-xs text-emerald-300 font-bold"></div>
-      <button onclick="closeResultsModal()" class="gen-btn gen-btn-emerald w-full py-2.5 rounded-xl font-bold italic text-sm">CONTINUAR</button>
+      <div class="meta-checker-bar rounded-b-2xl"></div>
     </div>
   </div>
 
@@ -1044,6 +1110,7 @@
       charFilter: 'ALL', achView: 'list', mapView: 'leaflet',
       speedKmh: 0, targetSpeed: 0, turboCharge: 0, boostTimer: 0,
       playerDistKm: 0, elapsedSec: 0, trafficSec: 0, ringsEarned: 0,
+      speedSamplesSum: 0, speedSamplesCount: 0, raceFinished: false, lastFinishSummary: null,
       roadPos: 0, curve: 0, targetCurve: 0, parkedSec: 0, hit100: false,
       gpsLat: -12.0836, gpsLng: -77.0342, lastHeading: null, lastGpsPos: null,
       curDistrict: DISTRICTS[3], trailPts: [[-12.0836, -77.0342]],
@@ -1300,24 +1367,24 @@
       ctx.restore();
     }
 
-    /* =========================================================================
-       8. PSEUDO-3D HIGHWAY RENDERER
-       ========================================================================= */
-    function initRivals() {
-      const m = activeCursedMission();
-      const target = Math.max(3, Math.min(11, (profile.gridSize || 12) - 1));
-      let pool = CHARACTERS.filter(c => c.id !== profile.selectedChar);
-      if (profile.rivalMode === 'SEGA' || profile.rivalMode === 'SNES' || profile.rivalMode === 'ANIME') pool = pool.filter(c => c.cat === profile.rivalMode);
-      else if (profile.rivalMode === 'TAINTED') pool = pool.filter(c => c.isTainted);
-      else if (profile.rivalMode === 'random') pool = [...pool].sort(() => Math.random() - 0.5);
-      // Cursed start offsets (Mario / Yoshi / Seiya)
-      const headStart = (m && (m.baseId === 'mario' || m.baseId === 'yoshi' || m.baseId === 'seiya')) ? 0.14 : 0;
-      state.rivals = pool.slice(0, target).map((ch, i) => ({
-        id: `${ch.id}_${i}`, char: ch, name: ch.name, short: ch.short,
-        distKm: state.playerDistKm + headStart + 0.02 + (i % 6) * 0.03 + Math.floor(i / 6) * 0.07,
-        speedKmh: 24 + (i % 5) * 5, baseSpeed: 22 + (ch.stats.ritmo - 78) * 0.8,
-        lane: SEVEN_LANES[(i * 2 + 1) % SEVEN_LANES.length]
-      }));
+      // Cursed start offsets (Mario / Yoshi / Seiya start behind; normal races start mid-pack)
+      const backStart = Boolean(m && (m.baseId === 'mario' || m.baseId === 'yoshi' || m.baseId === 'seiya'));
+      const halfAhead = Math.ceil(target / 2);
+      state.rivals = pool.slice(0, target).map((ch, i) => {
+        const startOffset = backStart
+          ? (0.025 + i * 0.014)
+          : (i < halfAhead
+            ? 0.015 + (i * 0.016)
+            : -0.018 - ((i - halfAhead) * 0.016));
+        return {
+          id: `${ch.id}_${i}`, char: ch, name: ch.name, short: ch.short,
+          distKm: Math.max(0, state.playerDistKm + startOffset),
+          speedKmh: 16 + (i % 4) * 2.5,
+          baseSpeed: 18 + Math.max(0, ch.stats.ritmo - 82) * 0.32,
+          trafficFactor: 0.55 + (i % 4) * 0.12,
+          lane: SEVEN_LANES[(i * 2 + 1) % SEVEN_LANES.length]
+        };
+      });
     }
     function initWorldProps() {
       state.ringsOnRoad = Array.from({ length: 6 }, (_, i) => ({ z: 0.16 + i * 0.14, lane: i % 2 === 0 ? 0 : (i % 4 === 1 ? -0.3 : 0.3), active: true }));
@@ -1413,6 +1480,35 @@
         drawFullBodyRunner(ctx, curChar(), px, py, pScale, performance.now() * 0.018, pMode, state.curve);
       }
 
+      // Draw checkered META arch directly on the highway when race finishes
+      if (state.raceFinished) {
+        const archY = horizonY + roadH * 0.28;
+        const archW = w * 0.62;
+        const archX = w * 0.5 - archW / 2;
+        ctx.save();
+        ctx.fillStyle = '#0b1224';
+        ctx.fillRect(archX - 10, archY, 12, roadH * 0.42);
+        ctx.fillRect(archX + archW - 2, archY, 12, roadH * 0.42);
+        const sq = 14, cols = Math.floor(archW / sq);
+        for (let r = 0; r < 2; r++) {
+          for (let cl = 0; cl < cols; cl++) {
+            ctx.fillStyle = (r + cl) % 2 === 0 ? '#f8fafc' : '#090e20';
+            ctx.fillRect(archX + cl * sq, archY + r * sq, sq, sq);
+          }
+        }
+        ctx.fillStyle = '#070c1d';
+        ctx.strokeStyle = '#ffcc33';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(w * 0.5 - 64, archY - 26, 128, 28);
+        ctx.strokeRect(w * 0.5 - 64, archY - 26, 128, 28);
+        ctx.fillStyle = '#ffcc33';
+        ctx.font = 'bold 18px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('META', w * 0.5, archY - 11);
+        ctx.restore();
+      }
+
       if (state.rainOn) {
         ctx.strokeStyle = 'rgba(180,228,255,0.52)'; ctx.lineWidth = 1.5;
         for (let i = 0; i < 48; i++) {
@@ -1484,8 +1580,14 @@
           if (ph >= 1) { state.lmSimActive = false; completeRouteNow(true); }
         }
         if (!state.gpsMode) state.speedKmh += (state.targetSpeed - state.speedKmh) * Math.min(1, dt * 4);
-        const effSpeed = state.speedKmh + (state.boostTimer > 0 ? 28 : 0);
+        // Slight equitable speed edge from character stats (e.g. Sonic ritmo 96)
+        const ritmoFactor = 1 + Math.max(0, curChar().stats.ritmo - 84) * 0.008;
+        const boostBonus = state.boostTimer > 0 ? 34 : 0;
+        const effSpeed = (state.speedKmh + boostBonus) * (state.speedKmh > 0 || boostBonus > 0 ? ritmoFactor : 1);
+        const distScale = state.gpsMode ? 1 : 14;
         state.roadPos += Math.max(4, effSpeed * 11.8) * dt;
+        state.speedSamplesSum += effSpeed * dt;
+        state.speedSamplesCount += dt;
 
         // Track jam cycles (0-12 km/h)
         if (state.speedKmh <= 12) {
@@ -1521,7 +1623,7 @@
           }
         }
         if (state.boostTimer > 0) { state.boostTimer = Math.max(0, state.boostTimer - dt); state.turboCharge = Math.max(0, state.turboCharge - dt * 18); }
-        if (!state.gpsMode) state.playerDistKm += (effSpeed / 3600) * dt * 14;
+        state.playerDistKm += (effSpeed / 3600) * dt * distScale;
 
         // Midpoint & rank tracking for Ichigo / Sailor Moon
         const rank = getRank(), tgt = effectiveTargetKm();
@@ -1531,15 +1633,32 @@
           state.tm.announcedReady = true; announce(`Misión de ${m.itemName} lista, cruza la meta.`, true);
         }
 
-        // Rubber-banded AI with cursed penalties
+        // Equitable rubber-banded AI anchored to player's real/simulated pace & traffic lights
+        const avgPace = state.speedSamplesCount > 0.5 ? (state.speedSamplesSum / state.speedSamplesCount) : Math.max(16, state.speedKmh);
+        const playerAnchor = Math.max(8, state.speedKmh * 0.6 + avgPace * 0.4);
         state.rivals.forEach((r, i) => {
-          const gap = r.distKm - state.playerDistKm;
-          let bonus = gap > 0.25 ? -8 : (gap < -0.25 ? 10 : 0);
-          if (m && (m.baseId === 'axel' || m.baseId === 'ichigo')) bonus += 8;
-          if (m && m.baseId === 'link') bonus += 6;
-          if (m && m.baseId === 'goku' && rank <= 2) bonus += 9;
-          r.speedKmh = Math.max(12, Math.min(78, r.baseSpeed + bonus + Math.sin(state.elapsedSec * 0.7 + i) * 10));
-          r.distKm += (r.speedKmh / 3600) * dt * 14;
+          const gap = r.distKm - state.playerDistKm; // positive = rival ahead
+          const skillOffset = ((r.char.stats.ritmo - 90) * 0.45) + ((i % 3) - 1) * 1.4;
+          let targetRivalSpeed = playerAnchor * 0.92 + skillOffset + Math.sin(state.elapsedSec * 0.65 + i * 1.3) * 4.5;
+
+          // Rivals also slow down during traffic lights / jams
+          if (state.speedKmh <= 12) {
+            targetRivalSpeed = Math.min(targetRivalSpeed, 6 + (r.trafficFactor || 0.7) * 10);
+          }
+
+          // Tight pack rubber-banding so any rival is reachable and competitive
+          if (gap > 0.14) targetRivalSpeed -= 10;
+          else if (gap > 0.06) targetRivalSpeed -= 5;
+          else if (gap < -0.14) targetRivalSpeed += 7;
+          else if (gap < -0.06) targetRivalSpeed += 3;
+
+          if (m && (m.baseId === 'axel' || m.baseId === 'ichigo')) targetRivalSpeed += 4;
+          if (m && m.baseId === 'link') targetRivalSpeed += 3;
+          if (m && m.baseId === 'goku' && rank <= 2) targetRivalSpeed += 5;
+
+          const clamped = Math.max(3, Math.min(68, targetRivalSpeed));
+          r.speedKmh += (clamped - r.speedKmh) * Math.min(1, dt * 2.2);
+          r.distKm += (r.speedKmh / 3600) * dt * distScale;
         });
 
         if (tgt > 0 && state.playerDistKm >= tgt && !state.lmSimActive) completeRouteNow(true);
@@ -1582,10 +1701,22 @@
       } else cb.classList.add('hidden');
 
       const pill = document.getElementById('hud-phase-pill'), tbox = document.getElementById('turbo-hud-box');
-      if (state.attractMode) { pill.textContent = `LIVE ATTRACT • ${state.curDistrict.name.toUpperCase()}`; tbox.classList.remove('charge-pulse'); }
+      if (state.raceFinished) { pill.textContent = `META • ${rank}°/${total} EN ${curDistrictLabel()}`; tbox.classList.remove('charge-pulse'); }
+      else if (state.attractMode) { pill.textContent = `LIVE ATTRACT • ${state.curDistrict.name.toUpperCase()}`; tbox.classList.remove('charge-pulse'); }
       else if (state.boostTimer > 0 || state.speedKmh >= 35) { pill.textContent = `¡${curChar().power.toUpperCase()} ACTIVO!`; tbox.classList.remove('charge-pulse'); }
       else if (state.speedKmh <= 12) { pill.textContent = 'TRANCADERA • CARGANDO'; tbox.classList.add('charge-pulse'); }
       else { pill.textContent = 'RITMO URBANO'; tbox.classList.remove('charge-pulse'); }
+
+      const startBtn = document.getElementById('btn-start-race');
+      const finishBtn = document.getElementById('btn-finish-race');
+      if (startBtn) startBtn.textContent = state.running ? '↻ REINICIAR CARRERA' : '▶ INICIAR CARRERA';
+      if (finishBtn) {
+        finishBtn.classList.toggle('opacity-60', !state.running);
+        finishBtn.classList.toggle('ring-2', state.running);
+        finishBtn.classList.toggle('ring-amber-300', state.running);
+      }
+      const metaOv = document.getElementById('canvas-meta-overlay');
+      if (metaOv) metaOv.classList.toggle('hidden', !state.raceFinished);
 
       const locked = state.safetyLock && state.gpsMode && state.running && state.speedKmh > 10;
       document.querySelectorAll('.nav-lockable').forEach(b => b.classList.toggle('nav-locked', locked));
@@ -1640,21 +1771,238 @@
     /* =========================================================================
        11. CONTROLS, TAINTED MISSION ACTIONS & COMPLETE ROUTE
        ========================================================================= */
+    function curDistrictLabel() { return (state.curDistrict && state.curDistrict.name ? state.curDistrict.name : 'LIMA').toUpperCase(); }
+    function formatTimeMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function selectRoute(id) {
+      profile.selectedRoute = id;
+      saveLocalProfile(true);
+      updateHeaderAndSyncUI();
+    }
+    function setFreeTarget(km) {
+      profile.freeTargetKm = km;
+      [3, 5, 10, 0].forEach(v => {
+        const b = document.getElementById(`ft-${v}`);
+        if (b) b.classList.toggle('gen-btn-active', v === km);
+      });
+      saveLocalProfile(true);
+    }
+    function toggleAutoPark() {
+      profile.autoPark = !profile.autoPark;
+      const b = document.getElementById('btn-autopark');
+      if (b) {
+        b.textContent = `Auto-Estacionar (120s): ${profile.autoPark ? 'ON' : 'OFF'}`;
+        b.classList.toggle('gen-btn-active', profile.autoPark);
+      }
+      saveLocalProfile(false);
+    }
+    function setSimSpeed(v) {
+      const val = Math.max(0, Math.min(120, Number(v) || 0));
+      state.targetSpeed = val;
+      if (state.attractMode && val > 0) {
+        state.attractMode = false;
+        state.running = true;
+        state.raceFinished = false;
+      }
+      const sl = document.getElementById('sim-slider');
+      const lbl = document.getElementById('sim-slider-lbl');
+      if (sl) sl.value = String(val);
+      if (lbl) lbl.textContent = String(Math.round(val));
+    }
+    function nudgeCurve(delta) {
+      state.targetCurve = Math.max(-1, Math.min(1, state.targetCurve + delta));
+      setTimeout(() => { state.targetCurve *= 0.35; }, 1100);
+    }
+    function resetRunCounters() {
+      state.playerDistKm = 0; state.elapsedSec = 0; state.trafficSec = 0; state.ringsEarned = 0;
+      state.turboCharge = 0; state.boostTimer = 0; state.hit100 = false;
+      state.speedSamplesSum = 0; state.speedSamplesCount = 0;
+      state.raceFinished = false;
+      const metaOv = document.getElementById('canvas-meta-overlay');
+      if (metaOv) metaOv.classList.add('hidden');
+      const rm = document.getElementById('results-modal');
+      if (rm) { rm.classList.add('hidden'); rm.classList.remove('flex'); }
+    }
     function startLinceMirafloresSim() {
       profile.selectedRoute = 'libre';
       state.attractMode = false; state.running = true; state.lmSimActive = true; state.lmSimProgress = 0;
-      state.playerDistKm = 0; state.elapsedSec = 0; state.trafficSec = 0; state.ringsEarned = 0; state.turboCharge = 0;
+      resetRunCounters();
       state.trailPts = [LINCE_MIRAFLORES_PATH[0]]; state.curDistrict = DISTRICTS[3];
       resetMissionRunTrackers(); initRivals(); initWorldProps(); triggerZoneBanner('Lince');
       announce('Iniciando ruta Lince a Miraflores por Avenida Arequipa.', true);
     }
     function toggleStartRace() {
-      if (!state.running) {
-        state.attractMode = false; state.running = true; state.lmSimActive = false;
-        state.playerDistKm = 0; state.elapsedSec = 0; state.trafficSec = 0; state.ringsEarned = 0;
-        resetMissionRunTrackers(); initRivals(); initWorldProps();
-        announce(`Arranca ${curChar().name} en ${curRoute().name}.`, true);
-      } else { state.running = false; state.attractMode = true; state.lmSimActive = false; }
+      state.attractMode = false; state.running = true; state.lmSimActive = false;
+      resetRunCounters();
+      if (!state.gpsMode) setSimSpeed(28);
+      resetMissionRunTrackers(); initRivals(); initWorldProps();
+      announce(`Arranca ${curChar().name} en ${curRoute().name}.`, true);
+      showToast('🏁 Carrera Iniciada', 'Pulsa "FINALIZAR CARRERA" cuando llegues a tu meta.');
+    }
+    function finishRaceManually() {
+      if (!state.running && state.elapsedSec < 1 && state.playerDistKm <= 0.01) {
+        if (state.raceFinished && state.lastFinishSummary) {
+          reopenResultsModal();
+          return;
+        }
+        showToast('Sin carrera activa', 'Pulsa "INICIAR CARRERA" o "Simular Lince → Miraflores" primero.');
+        return;
+      }
+      completeRouteNow(false);
+    }
+    function completeRouteNow(autoFromFinish = false) {
+      state.running = false; state.lmSimActive = false; state.attractMode = false; state.raceFinished = true;
+      const standings = getStandings();
+      const total = standings.length;
+      const rank = Math.max(1, standings.findIndex(x => x.isPlayer) + 1);
+      const leaderDist = standings[0] ? standings[0].distKm : state.playerDistKm;
+      const distKm = Math.max(0.01, state.playerDistKm);
+      const elapsedSec = Math.max(1, state.elapsedSec);
+      const avgSpeedKmh = state.speedSamplesCount > 0 ? (state.speedSamplesSum / state.speedSamplesCount) : state.speedKmh;
+
+      const rankPts = Math.max(1, total - rank + 1) * 45;
+      const distPts = distKm * 35;
+      const ringPts = state.ringsEarned * 5;
+      const mult = (state.hardMode ? 1.5 : 1) * (state.rainOn ? 1.25 : 1) * (state.nightOn ? 1.15 : 1);
+      const xpEarned = Math.round((rankPts + distPts + ringPts) * mult);
+      const ringsReward = Math.round(Math.max(10, (total - rank + 1) * 12 + state.ringsEarned));
+
+      profile.xp += xpEarned;
+      profile.level = Math.max(1, Math.floor(profile.xp / 500) + 1);
+      profile.rings += ringsReward;
+      profile.totalKm += distKm;
+      profile.racesCount = (profile.racesCount || 0) + 1;
+      if (rank === 1) profile.wins = (profile.wins || 0) + 1;
+      profile.trafficMin = (profile.trafficMin || 0) + (state.trafficSec / 60);
+      if (state.rainOn) profile.rainCount = (profile.rainCount || 0) + 1;
+      if (state.nightOn) profile.nightCount = (profile.nightCount || 0) + 1;
+      if (!profile.bestTimes[curRoute().id] || elapsedSec < profile.bestTimes[curRoute().id]) {
+        profile.bestTimes[curRoute().id] = elapsedSec;
+      }
+
+      const newlyUnlocked = [];
+      const markPre = curChar().isTainted ? 'pt' : 'pb';
+      const markAchId = `${markPre}_${curChar().id}_${curRoute().markId}`;
+      if (unlockAchievement(markAchId, true)) newlyUnlocked.push(curRoute().badge);
+      if (state.hardMode && ACH_INDEX[markAchId] !== undefined && ACH_INDEX[markAchId] < 384) {
+        setBit(hardBytes, ACH_INDEX[markAchId], true);
+      }
+
+      const m = activeCursedMission();
+      let missionMsg = `${curRoute().badge} • ${curChar().name}`;
+      if (m && !profile.unlockedChars.includes(m.taintedId)) {
+        if (checkMissionConditionMet(m, rank, total, distKm)) {
+          profile.unlockedChars.push(m.taintedId);
+          unlockAchievement(`ch_${m.taintedId}`, true);
+          const tCh = CHARACTERS.find(c => c.id === m.taintedId);
+          missionMsg = `¡DESBLOQUEADO: ${tCh ? tCh.name : m.taintedId}!`;
+          newlyUnlocked.push(tCh ? tCh.name : m.taintedId);
+        } else {
+          missionMsg = `Misión ${m.itemName} pendiente`;
+        }
+      }
+
+      state.lastFinishSummary = {
+        rank, total, elapsedSec, avgSpeedKmh, xpEarned, distKm, ringsReward,
+        missionMsg, newlyUnlocked, standings, leaderDist, routeName: curRoute().name
+      };
+      renderResultsModal(state.lastFinishSummary);
+      saveLocalProfile(true);
+      announce(`Meta alcanzada en puesto ${rank} de ${total}. Tiempo ${formatTimeMMSS(elapsedSec)}, velocidad promedio ${Math.round(avgSpeedKmh)} kilómetros por hora.`, true);
+    }
+    function renderResultsModal(sum) {
+      if (!sum) return;
+      document.getElementById('res-route-sub').textContent = `${sum.routeName} • ${curDistrictLabel()}`;
+      document.getElementById('res-rank').textContent = `${sum.rank}° / ${sum.total}`;
+      document.getElementById('res-mark-badge').textContent = sum.missionMsg;
+      document.getElementById('res-time').textContent = formatTimeMMSS(sum.elapsedSec);
+      document.getElementById('res-avg-speed').textContent = `${sum.avgSpeedKmh.toFixed(1)} km/h`;
+      document.getElementById('res-xp').textContent = `+${sum.xpEarned}`;
+      document.getElementById('res-dist').textContent = `${sum.distKm.toFixed(2)} km`;
+      document.getElementById('res-rings').textContent = `+${sum.ringsReward}`;
+      document.getElementById('res-total-racers').textContent = String(sum.total);
+      document.getElementById('res-unlocks-summary').textContent = sum.newlyUnlocked.length
+        ? `Nuevo: ${sum.newlyUnlocked.join(', ')}`
+        : 'Logros actualizados';
+
+      document.getElementById('canvas-meta-sub').textContent = `${sum.rank}°/${sum.total} • ${formatTimeMMSS(sum.elapsedSec)} • ${sum.distKm.toFixed(2)} km`;
+
+      document.getElementById('res-standings-list').innerHTML = sum.standings.map((r, i) => {
+        const pos = i + 1;
+        const gap = Math.max(0, sum.leaderDist - r.distKm);
+        const posStyle = pos === 1 ? 'text-[#ffcc33]' : (pos === 2 ? 'text-slate-200' : (pos === 3 ? 'text-amber-500' : 'text-slate-400'));
+        const rowStyle = r.isPlayer
+          ? 'bg-cyan-500/25 border-cyan-300 text-white font-bold'
+          : 'bg-[#0b1328] border-slate-800 text-slate-200';
+        return `<div class="flex items-center justify-between px-2 py-1.5 rounded-lg border ${rowStyle}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 font-bold text-right ${posStyle}">${pos}°</span>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.char ? r.char.color : '#19e68c'}"></span>
+            <span class="truncate">${r.name}${r.isPlayer ? ' <span class="text-[9px] px-1 py-0.5 rounded bg-[#ffcc33] text-[#0b1224] ml-1">TÚ</span>' : ''}</span>
+          </div>
+          <div class="text-right font-mono text-[10px] shrink-0 pl-2">
+            <div>${r.distKm.toFixed(2)} km</div>
+            <div class="text-[9px] ${pos === 1 ? 'text-emerald-300' : 'text-slate-400'}">${pos === 1 ? 'META' : `-${gap.toFixed(2)} km`}</div>
+          </div>
+        </div>`;
+      }).join('');
+
+      const rm = document.getElementById('results-modal');
+      rm.classList.remove('hidden'); rm.classList.add('flex');
+    }
+    function reopenResultsModal() {
+      if (state.lastFinishSummary) renderResultsModal(state.lastFinishSummary);
+    }
+    function closeResultsModal() {
+      const rm = document.getElementById('results-modal');
+      rm.classList.add('hidden'); rm.classList.remove('flex');
+    }
+    function startNewRaceFromModal() {
+      closeResultsModal();
+      toggleStartRace();
+    }
+    function updateQueuedButton() {
+      const btn = document.getElementById('queued-unlocks-btn');
+      const lbl = document.getElementById('queued-unlocks-lbl');
+      if (!btn || !lbl) return;
+      if (state.unlockQueue.length > 0) {
+        btn.classList.remove('hidden');
+        lbl.textContent = `${state.unlockQueue.length} UNLOCKED!`;
+      } else btn.classList.add('hidden');
+    }
+    function openUnlockModal() {
+      if (!state.unlockQueue.length) return;
+      state.unlockIdx = 0; showUnlockCard();
+      const um = document.getElementById('unlock-modal');
+      um.classList.remove('hidden'); um.classList.add('flex');
+    }
+    function showUnlockCard() {
+      const a = state.unlockQueue[state.unlockIdx]; if (!a) return;
+      document.getElementById('unlock-card-icon').textContent = a.icon || '★';
+      document.getElementById('unlock-card-title').textContent = a.title;
+      document.getElementById('unlock-card-desc').textContent = a.desc;
+      document.getElementById('unlock-card-counter').textContent = `${state.unlockIdx + 1} / ${state.unlockQueue.length}`;
+      document.getElementById('btn-unlock-next').textContent = state.unlockIdx + 1 < state.unlockQueue.length ? 'Siguiente' : 'Listo';
+    }
+    function nextUnlockCard() {
+      if (state.unlockIdx + 1 < state.unlockQueue.length) { state.unlockIdx++; showUnlockCard(); }
+      else closeUnlockModal();
+    }
+    function closeUnlockModal() {
+      const um = document.getElementById('unlock-modal');
+      um.classList.add('hidden'); um.classList.remove('flex');
+      state.unlockQueue = []; state.unlockIdx = 0; updateQueuedButton();
+    }
+    function attemptTaintedMissionFromGrid(baseId) {
+      const m = MISSION_BY_BASE[baseId]; if (!m) return;
+      if (!profile.unlockedChars.includes(baseId)) profile.unlockedChars.push(baseId);
+      profile.selectedChar = baseId;
+      profile.selectedTrinket = m.itemId;
+      saveLocalProfile(true);
+      switchTab('pista');
+      showToast(`${m.icon} ${m.itemName} equipado`, m.req);
     }
     function forceCompleteTaintedCondition() {
       const m = activeCursedMission(); if (!m) return;
@@ -1763,7 +2111,6 @@
       }
     }
     function toggleHard() { state.hardMode = !state.hardMode; document.getElementById('btn-hard').classList.toggle('gen-btn-danger', state.hardMode); }
-    function updateEnvBadge() { document.getElementById('env-badges').textContent = `${state.rainOn ? '🌧 Lluvia +25%' : '☀'} ${state.nightOn ? '🌙 Nocturno' : 'Día/Tarde'}`; }
     function toggleSafetyLock() { state.safetyLock = !state.safetyLock; document.getElementById('btn-safety').textContent = `Auto-HUD >10: ${state.safetyLock ? 'ON' : 'OFF'}`; document.getElementById('btn-safety').classList.toggle('gen-btn-active', state.safetyLock); }
     function toggleTower() { state.towerOpen = !state.towerOpen; document.getElementById('hud-tower').classList.toggle('hidden', !state.towerOpen); }
 
@@ -2009,15 +2356,6 @@
         await pushToFirestore(false);
         const b = document.getElementById('sync-badge'); b.textContent = 'FIRESTORE CONECTADO'; b.className = 'px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-[10px] font-bold';
       } catch (e) { msg.textContent = `Error JSON/config: ${e.message} (local fallback activo)`; }
-    }
-    async function connectAndSaveFirestore() {
-      const msg = document.getElementById('sync-msg'), raw = document.getElementById('fb-config-input').value.trim();
-      if (!raw) { msg.textContent = 'Pega tu firebaseConfig JSON primero.'; return; }
-      try {
-        const cfg = JSON.parse(raw); await ensureFirebase(cfg); localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
-        await pushToFirestore(false);
-        const b = document.getElementById('sync-badge'); b.textContent = 'FIRESTORE CONECTADO'; b.className = 'px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-[10px] font-bold';
-      } catch (e) { msg.textContent = `Fallback local activo (${e.message})`; }
     }
     async function pushToFirestore(silent = false) {
       if (!fbState.db) return;
