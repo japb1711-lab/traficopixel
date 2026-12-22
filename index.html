@@ -666,40 +666,113 @@
     };
   });
 
-  function drawSprite16Bit(ctx, x, y, scale, color, accent, isTainted, phase, isPlayer) {
+ function drawSprite16Bit(ctx, x, y, scale, color, accent, isTainted, phase, isPlayer, charId = '') {
     const s = Math.max(0.65, scale);
-    const bob = Math.sin(phase) * (isPlayer ? 3.5 : 2);
-    const legSwing = Math.sin(phase * 1.4) * 4 * s;
-    const bodyCol = isTainted ? '#181828' : color;
+    const bob = Math.sin(phase) * (isPlayer ? 3.2 : 1.8);
+    const stride = Math.sin(phase * 1.45) * 4.5 * s;
+    const outline = '#080c16';
+    const bodyCol = isTainted ? '#171726' : color;
     const accCol = isTainted ? '#ff2a55' : accent;
 
-    // Sombra en el asfalto
-    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    // Sombra ovalada en el asfalto
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 14 * s, 11 * s, 4 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 16 * s, 12 * s, 4.2 * s, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Piernas con zancada
-    ctx.fillStyle = '#1b2438';
-    ctx.fillRect(x - 7 * s, y + 3 * s + bob * 0.4, 5 * s, 10 * s + legSwing * 0.35);
-    ctx.fillRect(x + 2 * s, y + 3 * s + bob * 0.4, 5 * s, 10 * s - legSwing * 0.35);
+    // Aura/estela trasera en Tainted o boost
+    if (isTainted || (isPlayer && speed >= 35)) {
+      ctx.strokeStyle = isTainted ? 'rgba(255,42,85,0.65)' : 'rgba(56,214,255,0.75)';
+      ctx.lineWidth = Math.max(1.5, 2.4 * s);
+      ctx.beginPath();
+      ctx.ellipse(x, y - 4 * s + bob, 14 * s, 20 * s, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
-    // Torso / chaqueta 16-bit
+    // Piernas (cápsulas/silueta con zancada)
+    const drawLeg = (lx, ly, offsetY) => {
+      ctx.fillStyle = outline;
+      ctx.beginPath();
+      ctx.roundRect(lx - 3.6 * s, ly + offsetY, 7.2 * s, 11.5 * s, 3 * s);
+      ctx.fill();
+      ctx.fillStyle = isPlayer ? '#1c2b4a' : '#25314d';
+      ctx.beginPath();
+      ctx.roundRect(lx - 2.4 * s, ly + 1 * s + offsetY, 4.8 * s, 7.5 * s, 2 * s);
+      ctx.fill();
+      // Zapatilla/bota con acento
+      ctx.fillStyle = accCol;
+      ctx.beginPath();
+      ctx.roundRect(lx - 3 * s, ly + 7.5 * s + offsetY, 6 * s, 3.5 * s, 1.5 * s);
+      ctx.fill();
+    };
+    drawLeg(x - 5.5 * s, y + 3.5 * s + bob * 0.35, Math.max(-3 * s, stride * 0.45));
+    drawLeg(x + 5.5 * s, y + 3.5 * s + bob * 0.35, Math.max(-3 * s, -stride * 0.45));
+
+    // Brazos (con contorno y guante/puño)
+    const drawArm = (ax, ay, swing) => {
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = Math.max(2, 6 * s);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + (ax < x ? -8 * s : 8 * s), y - 5 * s + bob);
+      ctx.lineTo(ax, ay + swing);
+      ctx.stroke();
+
+      ctx.strokeStyle = bodyCol;
+      ctx.lineWidth = Math.max(1.2, 3.8 * s);
+      ctx.beginPath();
+      ctx.moveTo(x + (ax < x ? -8 * s : 8 * s), y - 5 * s + bob);
+      ctx.lineTo(ax, ay + swing * 0.7);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f4f7fb';
+      ctx.beginPath();
+      ctx.arc(ax, ay + swing, 2.7 * s, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawArm(x - 12.5 * s, y + 2 * s + bob, -stride * 0.4);
+    drawArm(x + 12.5 * s, y + 2 * s + bob, stride * 0.4);
+
+    // Torso (trapecio/cápsula con contorno)
+    ctx.fillStyle = outline;
+    ctx.beginPath();
+    ctx.roundRect(x - 10 * s, y - 9 * s + bob, 20 * s, 14.5 * s, 5 * s);
+    ctx.fill();
     ctx.fillStyle = bodyCol;
-    ctx.fillRect(x - 9 * s, y - 7 * s + bob, 18 * s, 12 * s);
+    ctx.beginPath();
+    ctx.roundRect(x - 8.4 * s, y - 7.5 * s + bob, 16.8 * s, 11.5 * s, 4 * s);
+    ctx.fill();
+    // Franja / cinturón 16-bit
     ctx.fillStyle = accCol;
-    ctx.fillRect(x - 6 * s, y - 4 * s + bob, 12 * s, 4 * s);
+    ctx.fillRect(x - 7 * s, y - 1.5 * s + bob, 14 * s, 3 * s);
 
-    // Brazos
-    ctx.fillStyle = accCol;
-    ctx.fillRect(x - 13 * s, y - 5 * s + bob - legSwing * 0.25, 4 * s, 9 * s);
-    ctx.fillRect(x + 9 * s, y - 5 * s + bob + legSwing * 0.25, 4 * s, 9 * s);
-
-    // Cabeza + detalle superior
+    // Cabeza redondeada con contorno
+    const hy = y - 17.5 * s + bob;
+    ctx.fillStyle = outline;
+    ctx.beginPath();
+    ctx.arc(x, hy, 10.2 * s, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = bodyCol;
-    ctx.fillRect(x - 8 * s, y - 20 * s + bob, 16 * s, 13 * s);
+    ctx.beginPath();
+    ctx.arc(x, hy, 8.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Detalle superior por arquetipo (púas / gorra / llama)
     ctx.fillStyle = accCol;
-    ctx.fillRect(x - 6 * s, y - 24 * s + bob, 12 * s, 5 * s);
+    if (charId === 'sonic' || charId === 'goku' || charId === 'seiya') {
+      ctx.beginPath();
+      ctx.moveTo(x - 7 * s, hy - 3 * s);
+      ctx.lineTo(x - 13 * s, hy - 9 * s);
+      ctx.lineTo(x, hy - 12 * s);
+      ctx.lineTo(x + 13 * s, hy - 9 * s);
+      ctx.lineTo(x + 7 * s, hy - 3 * s);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(x, hy - 6.5 * s, 8.8 * s, 3.8 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function drawFrame() {
