@@ -1473,8 +1473,8 @@
         return {
           id: `${ch.id}_${i}`, char: ch, name: ch.name, short: ch.short,
           distKm: state.playerDistKm + startOffset,
-          speedKmh: 28 + ((ch.stats.ritmo - 90) * 0.3),
-          paceBias: ((ch.stats.ritmo - 90) / 10) * 1.4,
+          speedKmh: 22 + ((ch.stats.ritmo - 90) * 0.25),
+          paceBias: ((ch.stats.ritmo - 92) / 10) * 1.1,
           phaseOffset: i * 1.47 + Math.random() * 0.6,
           lane: SEVEN_LANES[(i * 2 + 1) % SEVEN_LANES.length]
         };
@@ -1811,37 +1811,48 @@
             state.tm.announcedReady = true; announce(`Misión de ${m.itemName} lista, cruza la meta.`, true);
           }
 
-          // IA equitativa y dinámica: sigue el ritmo real del tráfico limeño + rubber-banding justo
+          // IA acorde al tráfico real de Lima: rivales frenan en semáforos y compiten parejo por el 1.° lugar
           const cursedPressure = m && (m.baseId === 'axel' || m.baseId === 'ichigo' || m.baseId === 'link' || (m.baseId === 'goku' && rank <= 2));
-          const maxAheadCap = (m && (m.baseId === 'mario' || m.baseId === 'yoshi' || m.baseId === 'seiya')) ? 0.30 : 0.24;
+          const maxAheadCap = (m && (m.baseId === 'mario' || m.baseId === 'yoshi' || m.baseId === 'seiya')) ? 0.26 : 0.18;
           state.rivals.forEach((r, i) => {
             const gap = r.distKm - state.playerDistKm;
+            const trafficCreep = Math.sin(state.elapsedSec * 0.45 + (r.phaseOffset || i)) > 0.35 ? 1.5 : 0;
             let packBase = state.speedKmh <= 12
-              ? Math.max(4, state.speedKmh + 6.5)
-              : Math.max(14, state.speedKmh * 0.995 + 0.8);
-            if (cursedPressure) packBase += (m.baseId === 'goku' ? 2.6 : 2.0);
+              ? Math.max(0, state.speedKmh * 0.92 + trafficCreep)
+              : Math.max(10, state.speedKmh * 0.97);
+            if (cursedPressure) packBase += (m.baseId === 'goku' ? 2.2 : 1.5);
             let rb = 0;
-            if (gap > 0.055) rb = -Math.min(12, (gap - 0.055) * 60);
-            else if (gap < -0.055) rb = Math.min(12, (-0.055 - gap) * 60);
-            const weave = Math.sin(state.elapsedSec * 0.65 + (r.phaseOffset || i * 1.47)) * 5.0 + (r.paceBias || 0);
-            r.speedKmh = Math.max(4, Math.min(92, packBase + rb + weave));
+            if (gap > 0.04) rb = -Math.min(10, (gap - 0.04) * 55);
+            else if (gap < -0.04) rb = Math.min(8, (-0.04 - gap) * 45);
+            const weave = Math.sin(state.elapsedSec * 0.55 + (r.phaseOffset || i * 1.47)) * 4.2 + (r.paceBias || 0);
+            r.speedKmh = Math.max(0, Math.min(88, packBase + rb + weave));
             if (state.gpsMode) {
               const gpsDelta = Math.max(0, state.playerDistKm - prevPlayerDist);
-              const ratio = effSpeed > 2 ? (r.speedKmh / effSpeed) : 1;
-              r.distKm += gpsDelta * Math.max(0.4, Math.min(1.6, ratio)) + ((r.speedKmh - state.speedKmh) / 3600) * dt;
+              if (state.speedKmh <= 2 && gpsDelta < 0.0005) {
+                // En semáforo rojo/trancadera real, los rivales también se detienen en el tráfico
+                r.distKm += (trafficCreep * 0.08 / 3600) * dt;
+              } else {
+                const ratio = effSpeed > 2 ? (r.speedKmh / effSpeed) : 1;
+                r.distKm += gpsDelta * Math.max(0.55, Math.min(1.28, ratio));
+              }
             } else {
               r.distKm += (r.speedKmh / 3600) * dt * simScale;
             }
-            r.distKm = Math.max(state.playerDistKm - 0.24, Math.min(state.playerDistKm + maxAheadCap, r.distKm));
+            r.distKm = Math.max(state.playerDistKm - 0.22, Math.min(state.playerDistKm + maxAheadCap, r.distKm));
           });
 
           if (tgt > 0 && state.playerDistKm >= tgt && !state.lmSimActive) completeRouteNow(true);
         }
       }
 
-      renderHighway(); drawMiniRadar(document.getElementById('mini-radar-canvas'));
-      if (!document.getElementById('tab-mapa').classList.contains('hidden')) { updateLeafletMap(); drawVectorLimaMap(); }
-      updateHudUI(); requestAnimationFrame(loop);
+      try {
+        renderHighway(); drawMiniRadar(document.getElementById('mini-radar-canvas'));
+        if (!document.getElementById('tab-mapa').classList.contains('hidden')) { updateLeafletMap(); drawVectorLimaMap(); }
+        updateHudUI();
+      } catch (err) {
+        console.error('Error en loop:', err);
+      }
+      requestAnimationFrame(loop);
     }
 
     function getStandings() {
@@ -2084,6 +2095,9 @@
         profile.bestTimes[route.id] = elapsed;
       }
 
+      // Resolve character BEFORE building raceHistory entry (prevents ReferenceError)
+      const ch = curChar();
+
       // Save full trip statistics & GPS trail to raceHistory
       if (!Array.isArray(profile.raceHistory)) profile.raceHistory = [];
       profile.raceHistory.unshift({
@@ -2106,7 +2120,6 @@
 
       // Check Post-it marks & milestones
       const unlockedMsgs = [];
-      const ch = curChar();
       const pre = ch.isTainted ? 'pt' : 'pb';
       const tryMark = (markId) => {
         const achId = `${pre}_${ch.id}_${markId}`;
