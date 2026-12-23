@@ -1470,11 +1470,16 @@
         const startOffset = cursedBackStart
           ? (0.014 + i * 0.011)
           : (i < midAhead ? (0.016 + i * 0.017) : (-0.016 - (i - midAhead) * 0.017));
+        // Cada rival tiene un ritmo único según su stat 'ritmo' + variabilidad realista de carrera
+        const ritmoFactor = (ch.stats.ritmo - 89) * 0.011; // aprox -0.08 a +0.11
+        const randSpread = (Math.random() - 0.5) * 0.09;
         return {
           id: `${ch.id}_${i}`, char: ch, name: ch.name, short: ch.short,
           distKm: state.playerDistKm + startOffset,
-          speedKmh: 22 + ((ch.stats.ritmo - 90) * 0.25),
-          paceBias: ((ch.stats.ritmo - 92) / 10) * 1.1,
+          speedKmh: 20 + ((ch.stats.ritmo - 88) * 0.6),
+          paceMult: Math.max(0.82, Math.min(1.13, 0.96 + ritmoFactor + randSpread)),
+          trafficMult: 1.0,
+          trafficTimer: 10 + Math.random() * 25,
           phaseOffset: i * 1.47 + Math.random() * 0.6,
           lane: SEVEN_LANES[(i * 2 + 1) % SEVEN_LANES.length]
         };
@@ -1691,6 +1696,17 @@
       const c = Math.max(0, Math.min(1, t)) * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(c)), f = c - i;
       return [pts[i][0] + (pts[i+1][0] - pts[i][0]) * f, pts[i][1] + (pts[i+1][1] - pts[i][1]) * f];
     }
+    function downsampleTrail(pts, maxPts = 400) {
+      if (!Array.isArray(pts) || pts.length <= maxPts) return pts ? pts.slice() : [];
+      const out = [pts[0]];
+      const step = (pts.length - 1) / (maxPts - 1);
+      for (let i = 1; i < maxPts - 1; i++) {
+        out.push(pts[Math.round(i * step)]);
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    }
+
     function updateDistrictByCoords(lat, lng) {
       const d = detectDistrict(lat, lng);
       state.tm.raceDistricts.add(d.id);
@@ -1704,7 +1720,14 @@
         }
         announce(`Entrando a ${d.name} Zone.`, true);
       }
-      state.trailPts.push([lat, lng]); if (state.trailPts.length > 220) state.trailPts.shift();
+      const lastPt = state.trailPts[state.trailPts.length - 1];
+      const movedKm = lastPt ? haversineKm(lastPt[0], lastPt[1], lat, lng) : 999;
+      if (movedKm >= 0.03) {
+        state.trailPts.push([lat, lng]);
+        if (state.trailPts.length > 2500) {
+          state.trailPts = downsampleTrail(state.trailPts, 1500);
+        }
+      }
     }
 
     function loop(ts) {
@@ -1715,11 +1738,11 @@
       const frozen = state.raceFinished || state.racePaused;
       const moveFactor = frozen ? 0 : (state.attractMode ? 50 : state.speedKmh + (state.boostTimer > 0 ? 28 : 0)) * dt * 0.012;
       if (!frozen) state.ringsOnRoad.forEach(rg => {
-        rg.z += Math.max(0.08, moveFactor);
-        if (rg.z >= 0.88 && rg.z <= 0.99 && Math.abs(rg.lane) < 0.4 && rg.active && state.running) {
+        rg.z += Math.max(0.08 * dt, moveFactor);
+        if (rg.z >= 0.88 && rg.z <= 0.99 && Math.abs(rg.lane) < 0.4 && rg.active && state.running && state.speedKmh > 5) {
           rg.active = false;
           const m = activeCursedMission();
-          if (!(m && (m.baseId === 'deku' || m.baseId === 'tanjiro'))) state.ringsEarned += 2;
+          if (!(m && (m.baseId === 'deku' || m.baseId === 'tanjiro'))) state.ringsEarned += 1;
           if (Date.now() - state.lastRingSfx > 250) { playSfx(987, 0.06); state.lastRingSfx = Date.now(); }
         }
         if (rg.z > 1.05) { rg.z = 0.14; rg.active = true; rg.lane = Math.random() > 0.5 ? 0 : (Math.random() > 0.5 ? -0.3 : 0.3); }
@@ -1811,34 +1834,37 @@
             state.tm.announcedReady = true; announce(`Misión de ${m.itemName} lista, cruza la meta.`, true);
           }
 
-          // IA acorde al tráfico real de Lima: rivales frenan en semáforos y compiten parejo por el 1.° lugar
+          // IA realista y competitiva: diferencias reales entre los 11 rivales (olas verdes vs. semáforos/trancaderas)
           const cursedPressure = m && (m.baseId === 'axel' || m.baseId === 'ichigo' || m.baseId === 'link' || (m.baseId === 'goku' && rank <= 2));
-          const maxAheadCap = (m && (m.baseId === 'mario' || m.baseId === 'yoshi' || m.baseId === 'seiya')) ? 0.26 : 0.18;
+          const maxSpreadKm = Math.max(1.2, Math.min(6.0, 0.8 + state.playerDistKm * 0.22));
+          const avgRef = state.elapsedSec > 10 ? Math.max(12, state.speedWeightedSum / state.elapsedSec) : 24;
           state.rivals.forEach((r, i) => {
-            const gap = r.distKm - state.playerDistKm;
-            const trafficCreep = Math.sin(state.elapsedSec * 0.45 + (r.phaseOffset || i)) > 0.35 ? 1.5 : 0;
-            let packBase = state.speedKmh <= 12
-              ? Math.max(0, state.speedKmh * 0.92 + trafficCreep)
-              : Math.max(10, state.speedKmh * 0.97);
-            if (cursedPressure) packBase += (m.baseId === 'goku' ? 2.2 : 1.5);
-            let rb = 0;
-            if (gap > 0.04) rb = -Math.min(10, (gap - 0.04) * 55);
-            else if (gap < -0.04) rb = Math.min(8, (-0.04 - gap) * 45);
-            const weave = Math.sin(state.elapsedSec * 0.55 + (r.phaseOffset || i * 1.47)) * 4.2 + (r.paceBias || 0);
-            r.speedKmh = Math.max(0, Math.min(88, packBase + rb + weave));
+            // Eventos aleatorios de tráfico por competidor (semáforo rojo, combi, ola verde)
+            r.trafficTimer = (r.trafficTimer ?? 15) - dt;
+            if (r.trafficTimer <= 0) {
+              const roll = Math.random();
+              if (roll < 0.22) { r.trafficMult = 0.65; r.trafficTimer = 14 + Math.random() * 18; } // trancadera
+              else if (roll > 0.78) { r.trafficMult = 1.18; r.trafficTimer = 12 + Math.random() * 16; } // ola verde
+              else { r.trafficMult = 0.96 + Math.random() * 0.12; r.trafficTimer = 18 + Math.random() * 22; }
+            }
+            const paceMult = (r.paceMult || 0.98) * (r.trafficMult || 1.0);
+            const curseBonus = cursedPressure ? (m.baseId === 'goku' ? 0.08 : 0.05) : 0;
+            const wave = Math.sin(state.elapsedSec * 0.18 + (r.phaseOffset || i * 1.47)) * 2.5;
+            const refSpeed = state.speedKmh <= 6 ? Math.max(0, state.speedKmh + (r.trafficMult > 1.05 ? 3 : 0)) : (state.speedKmh * 0.55 + avgRef * 0.45);
+            r.speedKmh = Math.max(0, Math.min(95, refSpeed * (paceMult + curseBonus) + wave));
             if (state.gpsMode) {
               const gpsDelta = Math.max(0, state.playerDistKm - prevPlayerDist);
               if (state.speedKmh <= 2 && gpsDelta < 0.0005) {
-                // En semáforo rojo/trancadera real, los rivales también se detienen en el tráfico
-                r.distKm += (trafficCreep * 0.08 / 3600) * dt;
+                if (r.trafficMult > 1.08) r.distKm += (2.5 / 3600) * dt;
               } else {
-                const ratio = effSpeed > 2 ? (r.speedKmh / effSpeed) : 1;
-                r.distKm += gpsDelta * Math.max(0.55, Math.min(1.28, ratio));
+                const targetRatio = Math.max(0.72, Math.min(1.22, paceMult + curseBonus + (wave / 40)));
+                r.distKm += gpsDelta * targetRatio;
               }
             } else {
               r.distKm += (r.speedKmh / 3600) * dt * simScale;
             }
-            r.distKm = Math.max(state.playerDistKm - 0.22, Math.min(state.playerDistKm + maxAheadCap, r.distKm));
+            // Margen amplio para que haya diferencias reales (no todos pegados a 0.07 km)
+            r.distKm = Math.max(state.playerDistKm - maxSpreadKm, Math.min(state.playerDistKm + maxSpreadKm * 0.85, r.distKm));
           });
 
           if (tgt > 0 && state.playerDistKm >= tgt && !state.lmSimActive) completeRouteNow(true);
@@ -2113,7 +2139,7 @@
         distanceKm: distKm,
         avgSpeed: Number(avgSpeed.toFixed(1)),
         points: totalPts,
-        trail: (state.trailPts && state.trailPts.length >= 2) ? state.trailPts.slice(-120) : [[state.gpsLat, state.gpsLng]],
+        trail: (state.trailPts && state.trailPts.length >= 2) ? downsampleTrail(state.trailPts, 400) : [[state.gpsLat, state.gpsLng]],
         standings: st.map((x, idx) => ({ pos: idx + 1, name: x.name, isPlayer: !!x.isPlayer, color: x.char ? x.char.color : '#22e3ff', distKm: Number(x.distKm.toFixed(2)) }))
       });
       if (profile.raceHistory.length > 50) profile.raceHistory.length = 50;
