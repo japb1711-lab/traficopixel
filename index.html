@@ -231,6 +231,7 @@
         <button data-tab="pista"  onclick="switchTab('pista')"  class="nav-btn gen-btn gen-btn-active px-3 py-1.5 rounded-lg font-bold italic text-xs">PISTA</button>
         <button data-tab="mapa"   onclick="switchTab('mapa')"   class="nav-btn nav-lockable gen-btn px-3 py-1.5 rounded-lg font-bold italic text-xs text-slate-100">MAPA</button>
         <button data-tab="garaje" onclick="switchTab('garaje')" class="nav-btn nav-lockable gen-btn px-3 py-1.5 rounded-lg font-bold italic text-xs text-slate-100">GARAJE (32)</button>
+        <button data-tab="historial" onclick="switchTab('historial')" class="nav-btn nav-lockable gen-btn px-3 py-1.5 rounded-lg font-bold italic text-xs text-slate-100">HISTORIAL</button>
         <button data-tab="logros" onclick="switchTab('logros')" class="nav-btn nav-lockable gen-btn px-3 py-1.5 rounded-lg font-bold italic text-xs text-slate-100">LOGROS (600)</button>
         <button data-tab="sync"   onclick="switchTab('sync')"   class="nav-btn nav-lockable gen-btn px-3 py-1.5 rounded-lg font-bold italic text-xs text-slate-100">SYNC</button>
       </nav>
@@ -660,6 +661,26 @@
       </div>
     </section>
 
+        <!-- ======================= TAB: HISTORIAL DE VIAJES ======================= -->
+    <section id="tab-historial" class="hidden space-y-3">
+      <div class="gen-panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold italic text-base text-[#ffcc33]">HISTORIAL DE VIAJES Y ESTADÍSTICAS</h2>
+            <p class="text-[11px] text-slate-300">Registro de tus carreras finalizadas con tiempo, lugar, clasificación y mapa del recorrido.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="hist-total-badge" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 text-[10px] font-bold">0 viajes</span>
+            <button onclick="clearRaceHistory()" class="gen-btn gen-btn-danger px-2.5 py-1 rounded-lg text-[10px] font-bold">Limpiar</button>
+          </div>
+        </div>
+        <div id="hist-empty" class="bg-[#070d1f] rounded-xl p-6 text-center border border-slate-700/80 text-xs text-slate-300">
+          Aún no tienes viajes finalizados en el historial. Inicia una carrera y pulsa <strong>🏁 Finalizar</strong> (o cruza la meta) para guardarla automáticamente.
+        </div>
+        <div id="hist-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
     <!-- ======================= TAB 4: LOGROS (EXACT 600) ======================= -->
     <section id="tab-logros" class="hidden space-y-3">
       <div class="gen-panel rounded-2xl p-4 space-y-3">
@@ -765,12 +786,13 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070c1d]/96 backdrop-blur-md border-t-2 border-[#2a4782] px-1.5 py-1.5 grid grid-cols-5 gap-1">
-    <button data-tab="pista"  onclick="switchTab('pista')"  class="nav-btn gen-btn gen-btn-active py-2 rounded-lg font-bold italic text-[10px]">PISTA</button>
-    <button data-tab="mapa"   onclick="switchTab('mapa')"   class="nav-btn nav-lockable gen-btn py-2 rounded-lg font-bold italic text-[10px]">MAPA</button>
-    <button data-tab="garaje" onclick="switchTab('garaje')" class="nav-btn nav-lockable gen-btn py-2 rounded-lg font-bold italic text-[10px]">GARAJE</button>
-    <button data-tab="logros" onclick="switchTab('logros')" class="nav-btn nav-lockable gen-btn py-2 rounded-lg font-bold italic text-[10px]">LOGROS</button>
-    <button data-tab="sync"   onclick="switchTab('sync')"   class="nav-btn nav-lockable gen-btn py-2 rounded-lg font-bold italic text-[10px]">SYNC</button>
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070c1d]/96 backdrop-blur-md border-t-2 border-[#2a4782] px-1 py-1.5 grid grid-cols-6 gap-1">
+    <button data-tab="pista"     onclick="switchTab('pista')"     class="nav-btn gen-btn gen-btn-active py-2 rounded-lg font-bold italic text-[9px]">PISTA</button>
+    <button data-tab="mapa"      onclick="switchTab('mapa')"      class="nav-btn nav-lockable gen-btn py-2 rounded-lg font-bold italic text-[9px]">MAPA</button>
+    <button data-tab="garaje"    onclick="switchTab('garaje')"    class="nav-btn nav-lockable gen-btn py-2 rounded-lg font-bold italic text-[9px]">GARAJE</button>
+    <button data-tab="historial" onclick="switchTab('historial')" class="nav-btn nav-lockable gen-btn py-2 rounded-lg font-bold italic text-[9px]">HIST.</button>
+    <button data-tab="logros"    onclick="switchTab('logros')"    class="nav-btn nav-lockable gen-btn py-2 rounded-lg font-bold italic text-[9px]">LOGROS</button>
+    <button data-tab="sync"      onclick="switchTab('sync')"      class="nav-btn nav-lockable gen-btn py-2 rounded-lg font-bold italic text-[9px]">SYNC</button>
   </nav>
 
   <!-- Unlock Paper Card Modal -->
@@ -784,6 +806,27 @@
       <div class="flex gap-2 pt-2">
         <button id="btn-unlock-next" onclick="nextUnlockCard()" class="flex-1 bg-[#2b2116] text-[#f7eed3] font-bold py-2.5 rounded-lg text-xs cursor-pointer">Siguiente</button>
         <button onclick="closeUnlockModal()" class="px-4 bg-[#8c703c] text-white font-bold py-2.5 rounded-lg text-xs cursor-pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- History Route Map Modal -->
+  <div id="history-map-modal" class="fixed inset-0 z-[1250] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4">
+    <div class="gen-panel rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto border-2 border-cyan-400 shadow-2xl">
+      <div class="p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 id="hmap-title" class="font-bold italic text-sm sm:text-base text-[#ffcc33]">RECORRIDO GUARDADO</h3>
+            <p id="hmap-subtitle" class="text-[11px] text-cyan-300"></p>
+          </div>
+          <button onclick="closeHistoryMapModal()" class="gen-btn gen-btn-danger px-3 py-1.5 rounded-lg text-xs font-bold">Cerrar ✕</button>
+        </div>
+        <div id="history-leaflet-map" class="w-full h-[300px] sm:h-[360px] rounded-xl overflow-hidden border-2 border-cyan-500/60 bg-[#060b1c]"></div>
+        <div id="hmap-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-center"></div>
+        <div class="bg-[#060b19] border border-slate-700/90 rounded-xl overflow-hidden">
+          <div class="bg-[#0d1733] px-3 py-1.5 text-[11px] font-bold italic text-[#ffcc33]">CLASIFICACIÓN DE LA CARRERA</div>
+          <div id="hmap-standings" class="max-h-[180px] overflow-y-auto p-2 text-[11px] space-y-1"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -877,31 +920,31 @@
     };
 
     const DISTRICTS = [
-      { id: 'surco',      name: 'Santiago de Surco',   lat: -12.141, lng: -76.992, biome: 'urban' },
-      { id: 'miraflores', name: 'Miraflores',          lat: -12.121, lng: -77.029, biome: 'coast' },
-      { id: 'sanisidro',  name: 'San Isidro',          lat: -12.097, lng: -77.037, biome: 'towers' },
-      { id: 'lince',      name: 'Lince',               lat: -12.084, lng: -77.036, biome: 'urban' },
-      { id: 'barranco',   name: 'Barranco',            lat: -12.149, lng: -77.021, biome: 'coast' },
-      { id: 'chorrillos', name: 'Chorrillos',          lat: -12.172, lng: -77.015, biome: 'coast' },
-      { id: 'surquillo',  name: 'Surquillo',           lat: -12.114, lng: -77.018, biome: 'urban' },
-      { id: 'jesusmaria', name: 'Jesús María',         lat: -12.078, lng: -77.048, biome: 'urban' },
-      { id: 'pueblolibre',name: 'Pueblo Libre',        lat: -12.074, lng: -77.064, biome: 'urban' },
-      { id: 'magdalena',  name: 'Magdalena del Mar',   lat: -12.091, lng: -77.071, biome: 'coast' },
-      { id: 'sanmiguel',  name: 'San Miguel',          lat: -12.077, lng: -77.092, biome: 'coast' },
-      { id: 'lavictoria', name: 'La Victoria',         lat: -12.073, lng: -77.019, biome: 'urban' },
-      { id: 'sanborja',   name: 'San Borja',           lat: -12.095, lng: -76.999, biome: 'towers' },
-      { id: 'cercado',    name: 'Cercado de Lima',     lat: -12.046, lng: -77.042, biome: 'urban' },
-      { id: 'brena',      name: 'Breña',               lat: -12.058, lng: -77.053, biome: 'urban' },
-      { id: 'lamolina',   name: 'La Molina',           lat: -12.083, lng: -76.942, biome: 'urban' },
-      { id: 'ate',        name: 'Ate',                 lat: -12.041, lng: -76.918, biome: 'urban' },
-      { id: 'bellavista', name: 'Bellavista',          lat: -12.063, lng: -77.118, biome: 'port' },
-      { id: 'callao',     name: 'Callao',              lat: -12.056, lng: -77.131, biome: 'port' },
-      { id: 'rimac',      name: 'Rímac',               lat: -12.032, lng: -77.031, biome: 'urban' },
-      { id: 'independ',   name: 'Independencia',       lat: -11.994, lng: -77.052, biome: 'urban' },
-      { id: 'losolivos',  name: 'Los Olivos',          lat: -11.976, lng: -77.071, biome: 'urban' },
-      { id: 'sjl',        name: 'San Juan de Lurigancho', lat: -11.992, lng: -76.999, biome: 'urban' },
-      { id: 'sjm',        name: 'San Juan de Miraflores', lat: -12.162, lng: -76.968, biome: 'urban' },
-      { id: 'vmt',        name: 'Villa María del Triunfo', lat: -12.162, lng: -76.941, biome: 'urban' },
+      { id: 'surco',      name: 'Santiago de Surco',      lat: -12.141, lng: -76.992, biome: 'towers', tier: 3 },
+      { id: 'miraflores', name: 'Miraflores',             lat: -12.121, lng: -77.029, biome: 'coast',  tier: 3 },
+      { id: 'sanisidro',  name: 'San Isidro',             lat: -12.097, lng: -77.037, biome: 'towers', tier: 3 },
+      { id: 'lince',      name: 'Lince',                  lat: -12.084, lng: -77.036, biome: 'urban',  tier: 2 },
+      { id: 'barranco',   name: 'Barranco',               lat: -12.149, lng: -77.021, biome: 'coast',  tier: 3 },
+      { id: 'chorrillos', name: 'Chorrillos',             lat: -12.172, lng: -77.015, biome: 'coast',  tier: 2 },
+      { id: 'surquillo',  name: 'Surquillo',              lat: -12.114, lng: -77.018, biome: 'urban',  tier: 2 },
+      { id: 'jesusmaria', name: 'Jesús María',            lat: -12.078, lng: -77.048, biome: 'urban',  tier: 2 },
+      { id: 'pueblolibre',name: 'Pueblo Libre',           lat: -12.074, lng: -77.064, biome: 'urban',  tier: 2 },
+      { id: 'magdalena',  name: 'Magdalena del Mar',      lat: -12.091, lng: -77.071, biome: 'coast',  tier: 2 },
+      { id: 'sanmiguel',  name: 'San Miguel',             lat: -12.077, lng: -77.092, biome: 'coast',  tier: 2 },
+      { id: 'lavictoria', name: 'La Victoria',            lat: -12.073, lng: -77.019, biome: 'urban',  tier: 1 },
+      { id: 'sanborja',   name: 'San Borja',              lat: -12.095, lng: -76.999, biome: 'towers', tier: 3 },
+      { id: 'cercado',    name: 'Cercado de Lima',        lat: -12.046, lng: -77.042, biome: 'urban',  tier: 2 },
+      { id: 'brena',      name: 'Breña',                  lat: -12.058, lng: -77.053, biome: 'urban',  tier: 2 },
+      { id: 'lamolina',   name: 'La Molina',              lat: -12.083, lng: -76.942, biome: 'towers', tier: 3 },
+      { id: 'ate',        name: 'Ate',                    lat: -12.041, lng: -76.918, biome: 'urban',  tier: 1 },
+      { id: 'bellavista', name: 'Bellavista',             lat: -12.063, lng: -77.118, biome: 'port',   tier: 2 },
+      { id: 'callao',     name: 'Callao',                 lat: -12.056, lng: -77.131, biome: 'port',   tier: 1 },
+      { id: 'rimac',      name: 'Rímac',                  lat: -12.032, lng: -77.031, biome: 'urban',  tier: 1 },
+      { id: 'independ',   name: 'Independencia',          lat: -11.994, lng: -77.052, biome: 'urban',  tier: 1 },
+      { id: 'losolivos',  name: 'Los Olivos',             lat: -11.976, lng: -77.071, biome: 'urban',  tier: 1 },
+      { id: 'sjl',        name: 'San Juan de Lurigancho', lat: -11.992, lng: -76.999, biome: 'urban',  tier: 1 },
+      { id: 'sjm',        name: 'San Juan de Miraflores', lat: -12.162, lng: -76.968, biome: 'urban',  tier: 1 },
+      { id: 'vmt',        name: 'Villa María del Triunfo',lat: -12.162, lng: -76.941, biome: 'urban',  tier: 1 },
     ];
 
     function detectDistrict(lat, lng) {
@@ -1122,7 +1165,7 @@
         selectedRelic: 'esmeralda', selectedTrinket: 'tk_esmeralda',
         selectedRoute: 'libre', freeTargetKm: 5,
         audioMode: 'voice', voiceFreq: 'waze', voiceVol: 0.9, autoPark: true,
-        visitedDistricts: ['lince'], completedRoutes: [], bestTimes: {},
+        visitedDistricts: ['lince'], completedRoutes: [], bestTimes: {}, raceHistory: [],
         achBitsB64: bitsToB64(createStarterAchBits()),
         hardBitsB64: bitsToB64(new Uint8Array(48)),
         updatedAt: Date.now()
@@ -1470,10 +1513,30 @@
       ctx.fillStyle = pal.sun[0]; ctx.beginPath(); ctx.arc(sx, sy, sr * 0.78, 0, Math.PI * 2); ctx.fill();
       if (pal.ocean) { ctx.fillStyle = forceDark ? '#0b2540' : '#0284c7'; ctx.fillRect(0, horizonY - 9, w * 0.55, 12); }
 
+      const tier = state.curDistrict.tier || 2;
       const hs = -state.roadPos * 0.08 - state.curve * 38;
-      ctx.fillStyle = pal.far; ctx.beginPath(); ctx.moveTo(0, horizonY);
-      for (let x = -120; x <= w + 120; x += 88) ctx.lineTo(x, horizonY - (26 + Math.abs(Math.sin((x + hs) * 0.008)) * 48));
+      // Distant skyline / hills according to district socioeconomic tier
+      ctx.fillStyle = forceDark ? '#090e21' : (tier === 1 ? '#5c4b3c' : (tier === 3 ? '#1e3a5f' : pal.far));
+      ctx.beginPath(); ctx.moveTo(0, horizonY);
+      if (tier === 3) {
+        // Modern skyscrapers silhouette (San Isidro, San Borja, Surco, La Molina, Miraflores)
+        for (let x = -40; x <= w + 40; x += 38) {
+          const bh = 30 + Math.abs(Math.sin((x + hs) * 0.015)) * 68;
+          ctx.lineTo(x, horizonY - bh); ctx.lineTo(x + 32, horizonY - bh); ctx.lineTo(x + 32, horizonY);
+        }
+      } else if (tier === 1) {
+        // Arid hills + stepped houses silhouette (Conos / Callao)
+        for (let x = -120; x <= w + 120; x += 72) {
+          ctx.lineTo(x, horizonY - (34 + Math.abs(Math.sin((x + hs) * 0.009)) * 56));
+        }
+      } else {
+        for (let x = -120; x <= w + 120; x += 88) ctx.lineTo(x, horizonY - (26 + Math.abs(Math.sin((x + hs) * 0.008)) * 48));
+      }
       ctx.lineTo(w, horizonY); ctx.closePath(); ctx.fill();
+
+      // Ground colors by tier: sandy/dusty for tier 1, urban green for tier 2, manicured lush emerald for tier 3
+      const g1Col = forceDark ? pal.g1 : (tier === 1 ? '#7c6650' : (tier === 3 ? '#136f4d' : pal.g1));
+      const g2Col = forceDark ? pal.g2 : (tier === 1 ? '#64523f' : (tier === 3 ? '#0e553b' : pal.g2));
 
       const strips = 60;
       for (let i = 0; i < strips; i++) {
@@ -1481,13 +1544,67 @@
         const y1 = horizonY + z1 * roadH, y2 = horizonY + z2 * roadH, sh = Math.max(1.5, y2 - y1 + 1);
         const cx = w * 0.5 + state.curve * Math.pow(1 - t1, 2) * (w * 0.34), rw = (0.1 + z1 * 1.32) * w * 0.5, rmb = rw * 0.1;
         const stripe = Math.floor(state.roadPos * 0.048 + (1 / (t1 + 0.06)) * 1.6) % 2 === 0;
-        ctx.fillStyle = stripe ? pal.g1 : pal.g2; ctx.fillRect(0, y1, w, sh);
+        ctx.fillStyle = stripe ? g1Col : g2Col; ctx.fillRect(0, y1, w, sh);
         ctx.fillStyle = stripe ? pal.rm1 : pal.rm2; ctx.fillRect(cx - rw - rmb, y1, (rw + rmb) * 2, sh);
         ctx.fillStyle = stripe ? pal.r1 : pal.r2; ctx.fillRect(cx - rw, y1, rw * 2, sh);
         if (stripe) {
           ctx.fillStyle = 'rgba(255,240,180,0.75)'; const lw = Math.max(2, rw * 0.022);
           ctx.fillRect(cx - rw * 0.38 - lw/2, y1, lw, sh); ctx.fillRect(cx + rw * 0.38 - lw/2, y1, lw, sh);
         }
+      }
+
+      // Roadside scenery props reacting to district socioeconomic stratum
+      const propScroll = (state.roadPos * 0.012) % 1;
+      for (let pi = 0; pi < 8; pi++) {
+        const pz = (pi / 8 + propScroll) % 1;
+        if (pz < 0.08) continue;
+        const pp = Math.pow(pz, 1.9);
+        const py = horizonY + pp * roadH;
+        const pcx = w * 0.5 + state.curve * Math.pow(1 - pz, 2) * (w * 0.34);
+        const prw = (0.1 + pp * 1.32) * w * 0.5;
+        const psc = 0.25 + pp * 1.15;
+        [-1, 1].forEach(side => {
+          const px = pcx + side * (prw + 26 * psc + prw * 0.14);
+          ctx.save(); ctx.translate(px, py); ctx.scale(psc, psc);
+          if (tier === 3) {
+            // Luxury modern glass towers & manicured palms / warm streetlamps
+            const tw = 34, th = 72 + ((pi * 17 + (side > 0 ? 11 : 0)) % 28);
+            ctx.fillStyle = forceDark ? '#0f172a' : '#e2e8f0';
+            ctx.fillRect(-tw/2, -th, tw, th);
+            ctx.fillStyle = forceDark ? '#38bdf8' : '#0284c7';
+            for (let wy = -th + 8; wy < -10; wy += 11) {
+              ctx.fillRect(-tw/2 + 4, wy, tw - 8, 6);
+            }
+            // Gold/amber luxury cornice
+            ctx.fillStyle = '#ffcc33'; ctx.fillRect(-tw/2, -th, tw, 3);
+            // Warm streetlamp / palm tree
+            ctx.fillStyle = '#78350f'; ctx.fillRect(side * -22 - 2, -26, 4, 26);
+            ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(side * -22, -28, 9, 0, Math.PI * 2); ctx.fill();
+          } else if (tier === 1) {
+            // Unfinished brick houses (ladrillo expuesto), tin/calamina roofs & power poles
+            const bw = 36, bh = 38 + ((pi * 9) % 14);
+            ctx.fillStyle = forceDark ? '#3b241c' : '#b45338'; // exposed brick
+            ctx.fillRect(-bw/2, -bh, bw, bh);
+            ctx.fillStyle = '#9ca3af'; // calamina roof
+            ctx.fillRect(-bw/2 - 2, -bh - 4, bw + 4, 5);
+            // Dark small windows / rebar rods on roof
+            ctx.fillStyle = forceDark ? '#facc15' : '#1f2937';
+            ctx.fillRect(-bw/2 + 5, -bh + 9, 8, 7); ctx.fillRect(bw/2 - 13, -bh + 9, 8, 7);
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(-bw/2 + 4, -bh - 11, 2, 7); ctx.fillRect(bw/2 - 6, -bh - 11, 2, 7);
+          } else {
+            // Middle-class painted urban houses/apartments
+            const bw = 34, bh = 48 + ((pi * 13) % 18);
+            ctx.fillStyle = pi % 2 === 0 ? '#cbd5e1' : '#fcd34d';
+            if (forceDark) ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-bw/2, -bh, bw, bh);
+            ctx.fillStyle = forceDark ? '#fde68a' : '#334155';
+            for (let wy = -bh + 8; wy < -10; wy += 12) {
+              ctx.fillRect(-bw/2 + 5, wy, 9, 7); ctx.fillRect(bw/2 - 14, wy, 9, 7);
+            }
+          }
+          ctx.restore();
+        });
       }
 
       const drawables = [];
@@ -1967,6 +2084,26 @@
         profile.bestTimes[route.id] = elapsed;
       }
 
+      // Save full trip statistics & GPS trail to raceHistory
+      if (!Array.isArray(profile.raceHistory)) profile.raceHistory = [];
+      profile.raceHistory.unshift({
+        id: 'race_' + Date.now(),
+        date: new Date().toLocaleString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        routeName: route.name,
+        routeBadge: route.badge,
+        district: state.curDistrict.name,
+        charName: ch.name,
+        rank,
+        total,
+        timeSec: elapsed,
+        distanceKm: distKm,
+        avgSpeed: Number(avgSpeed.toFixed(1)),
+        points: totalPts,
+        trail: (state.trailPts && state.trailPts.length >= 2) ? state.trailPts.slice(-120) : [[state.gpsLat, state.gpsLng]],
+        standings: st.map((x, idx) => ({ pos: idx + 1, name: x.name, isPlayer: !!x.isPlayer, color: x.char ? x.char.color : '#22e3ff', distKm: Number(x.distKm.toFixed(2)) }))
+      });
+      if (profile.raceHistory.length > 50) profile.raceHistory.length = 50;
+
       // Check Post-it marks & milestones
       const unlockedMsgs = [];
       const ch = curChar();
@@ -2075,6 +2212,17 @@
     }
     function selectRoute(routeId) {
       profile.selectedRoute = routeId;
+      const r = curRoute();
+      // If GPS is ON and route has a destination waypoint, compute exact distance from current GPS start
+      if (r && !r.isFree && r.waypoints && r.waypoints.length >= 2) {
+        const dest = r.waypoints[r.waypoints.length - 1];
+        const startLat = state.gpsMode ? state.gpsLat : r.waypoints[0][0];
+        const startLng = state.gpsMode ? state.gpsLng : r.waypoints[0][1];
+        const straightKm = haversineKm(startLat, startLng, dest[0], dest[1]);
+        // Apply ~1.25x urban road curvature factor for realistic street distance
+        r.distanceKm = Math.max(0.5, Number((straightKm * 1.25).toFixed(2)));
+        showToast(`📍 ${r.name}`, `Distancia trazada: ${r.distanceKm.toFixed(2)} km desde tu punto${state.gpsMode ? ' (GPS ON)' : ''}`);
+      }
       saveLocalProfile(true);
       updateHeaderAndSyncUI();
       if (!state.running && !state.raceFinished) initRivals();
@@ -2450,11 +2598,100 @@
     function toggleSpoilers() { state.hideSpoilers = !state.hideSpoilers; document.getElementById('btn-spoilers').textContent = `Ocultar Spoilers: ${state.hideSpoilers ? 'ON' : 'OFF'}`; renderAchievements(); }
     function setAchView(v) { state.achView = v; document.getElementById('btn-ach-view-list').classList.toggle('gen-btn-active', v === 'list'); document.getElementById('btn-ach-view-matrix').classList.toggle('gen-btn-active', v === 'matrix'); renderAchievements(); }
 
+    let hMap = null, hTrailLayer = null;
+    function renderHistory() {
+      const list = Array.isArray(profile.raceHistory) ? profile.raceHistory : [];
+      const badge = document.getElementById('hist-total-badge');
+      const empty = document.getElementById('hist-empty');
+      const container = document.getElementById('hist-list');
+      if (badge) badge.textContent = `${list.length} ${list.length === 1 ? 'viaje' : 'viajes'}`;
+      if (!container || !empty) return;
+      if (!list.length) {
+        empty.classList.remove('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      empty.classList.add('hidden');
+      container.innerHTML = list.map((h, i) => `
+        <div class="bg-[#070d1f] border border-slate-700/90 hover:border-cyan-400/70 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-[#ffcc33] text-[#091024] font-bold text-[10px]">${h.rank}°/${h.total}</span>
+              <span class="font-bold text-xs text-white truncate">${h.routeName}</span>
+              <span class="text-[10px] text-cyan-300 font-bold">• ${h.district}</span>
+            </div>
+            <div class="text-[10px] text-slate-300 flex flex-wrap gap-x-2.5 gap-y-0.5">
+              <span>📅 ${h.date}</span>
+              <span>🏃 ${h.charName}</span>
+              <span>⏱ <strong>${formatMMSS(h.timeSec)}</strong></span>
+              <span>📏 <strong>${Number(h.distanceKm || 0).toFixed(2)} km</strong></span>
+              <span>⚡ <strong>${h.avgSpeed || 0} km/h</strong></span>
+              <span class="text-[#ffcc33] font-bold">+${h.points || 0} pts</span>
+            </div>
+          </div>
+          <button onclick="openHistoryMapModal(${i})" class="gen-btn gen-btn-active px-3 py-1.5 rounded-lg text-[10px] font-bold shrink-0">🗺 Ver Mapa</button>
+        </div>
+      `).join('');
+    }
+    function openHistoryMapModal(index) {
+      const h = (profile.raceHistory || [])[index];
+      if (!h) return;
+      document.getElementById('hmap-title').textContent = `${h.routeName} (${h.rank}°/${h.total})`;
+      document.getElementById('hmap-subtitle').textContent = `${h.date} • ${h.district} • ${h.charName}`;
+      document.getElementById('hmap-stats').innerHTML = `
+        <div class="bg-[#080f22] rounded-lg p-2 border border-slate-700"><div class="text-[9px] text-slate-400">TIEMPO</div><div class="font-bold text-white">${formatMMSS(h.timeSec)}</div></div>
+        <div class="bg-[#080f22] rounded-lg p-2 border border-slate-700"><div class="text-[9px] text-slate-400">DISTANCIA</div><div class="font-bold text-emerald-300">${Number(h.distanceKm || 0).toFixed(2)} km</div></div>
+        <div class="bg-[#080f22] rounded-lg p-2 border border-slate-700"><div class="text-[9px] text-slate-400">VEL. PROM.</div><div class="font-bold text-cyan-300">${h.avgSpeed || 0} km/h</div></div>
+        <div class="bg-[#080f22] rounded-lg p-2 border border-[#ffcc33]/50"><div class="text-[9px] text-[#ffcc33]">PUNTOS</div><div class="font-bold text-[#ffcc33]">+${h.points || 0}</div></div>
+      `;
+      document.getElementById('hmap-standings').innerHTML = (h.standings || []).map(s => `
+        <div class="flex items-center justify-between px-2 py-1 rounded ${s.isPlayer ? 'bg-cyan-500/25 text-white font-bold' : 'text-slate-200'}">
+          <span>${s.pos}° ${s.name}${s.isPlayer ? ' (TÚ)' : ''}</span>
+          <span class="text-slate-300">${Number(s.distKm || 0).toFixed(2)} km</span>
+        </div>
+      `).join('');
+      const modal = document.getElementById('history-map-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      setTimeout(() => {
+        if (typeof L === 'undefined') return;
+        const pts = (h.trail && h.trail.length) ? h.trail : [[-12.104, -77.032]];
+        if (!hMap) {
+          hMap = L.map('history-leaflet-map', { zoomControl: true, attributionControl: false });
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(hMap);
+        }
+        if (hTrailLayer) hMap.removeLayer(hTrailLayer);
+        hTrailLayer = L.layerGroup().addTo(hMap);
+        if (pts.length >= 2) {
+          const poly = L.polyline(pts, { color: '#22e3ff', weight: 4 }).addTo(hTrailLayer);
+          L.circleMarker(pts[0], { radius: 6, fillColor: '#19e68c', color: '#fff', weight: 2, fillOpacity: 1 }).bindTooltip('Inicio').addTo(hTrailLayer);
+          L.circleMarker(pts[pts.length - 1], { radius: 6, fillColor: '#ffcc33', color: '#fff', weight: 2, fillOpacity: 1 }).bindTooltip('Meta').addTo(hTrailLayer);
+          hMap.fitBounds(poly.getBounds(), { padding: [24, 24], maxZoom: 15 });
+        } else {
+          L.circleMarker(pts[0], { radius: 7, fillColor: '#ffcc33', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(hTrailLayer);
+          hMap.setView(pts[0], 14);
+        }
+        hMap.invalidateSize();
+      }, 120);
+    }
+    function closeHistoryMapModal() {
+      const modal = document.getElementById('history-map-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+    function clearRaceHistory() {
+      if (!confirm('¿Borrar todo el historial de viajes?')) return;
+      profile.raceHistory = [];
+      saveLocalProfile(true);
+      renderHistory();
+    }
+
     function switchTab(tab) {
-      ['pista','mapa','garaje','logros','sync'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
+      ['pista','mapa','garaje','historial','logros','sync'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('gen-btn-active', b.dataset.tab === tab));
-      if (tab === 'garaje') renderGarage(); if (tab === 'logros') renderAchievements();
-      if (tab === 'mapa' && lMap) setTimeout(() => lMap.invalidateSize(), 100); if (tab === 'sync') updateHeaderAndSyncUI();
+      if (tab === 'garaje') renderGarage();
+      if (tab === 'historial') renderHistory();
+      if (tab === 'logros') renderAchievements();
+      if (tab === 'mapa' && lMap) setTimeout(() => lMap.invalidateSize(), 100);
+      if (tab === 'sync') updateHeaderAndSyncUI();
     }
 
     function updateHeaderAndSyncUI() {
